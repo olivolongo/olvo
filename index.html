@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="utf-8">
-<script>/*OLVO-UPDATE*/var OLVO_VER=2026121427,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
+<script>/*OLVO-UPDATE*/var OLVO_VER=2026121528,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Olvo POS</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1512,7 +1512,7 @@ function go(x){if(x==='cart'&&v!=='cart')cst=0;if(!allow(x)){alert('Huna ruhusa 
 function add(i){addS(S.svc[i].id)}
 function addS(id){var s=S.svc.filter(function(x){return x.id===id})[0],c=cart.filter(function(x){return x.svid===id})[0],have=c?c.q:0;
   if(S.cfg.block&&typeof s.qty==='number'&&have+1>s.qty){alert(s.qty<=0?'Stoo imeisha. Ongeza stoo kwanza.':'Stoo iliyobaki ni '+s.qty+' tu.');return}
-  if(c)c.q++;else cart.push({n:s.n,p:s.p,q:1,svid:id,e:s.img?'':''});wsP(id);R()}
+  if(c)c.q++;else cart.push({n:s.n,p:s.p,q:1,svid:id,e:s.img?'':''});wsP(id);R();return true}
 function wsP(id){var s=gs(id),c=cart.filter(function(x){return x.svid===id})[0];if(!s||!c)return;var w=s.wp>0&&s.wq>1&&c.q>=s.wq&&s.wp<s.p;c.p=w?s.wp:s.p;c.ws=w?1:0}
 function qt(i,d){cart[i].q+=d;if(cart[i].q<1)cart.splice(i,1);else if(cart[i].svid)wsP(cart[i].svid);if(!cart.length){v='home';dsc=newD();ordCur=null}R()}
 function rmv(i){cart.splice(i,1);if(!cart.length){v='home';dsc=newD();ordCur=null}R()}
@@ -2286,19 +2286,28 @@ function BL(){var n=can('stoo')?lowN():0;return '<button class="ib" style="posit
 function SCAN(){return '<div class="cd tn r"><div><b style="font-size:17px">Scan Bidhaa</b><div class="mu">Tumia kamera kuchanganua barcode</div></div><div style="display:flex;gap:6px"><button class="bt" style="width:auto;margin:0;padding:10px 12px" onclick="scf=\'home\';cr=null;go(\'scan\');beginCam()">📷 Changanua</button><button class="bt" style="width:auto;margin:0;padding:10px 12px;background:var(--bg);border:2px solid var(--g2);color:var(--g2)" onclick="fi=null;fd=null;go(\'stoof\')">＋</button></div></div>'}
 function stopCam(){if(ci){clearInterval(ci);ci=null}if(cs){cs.getTracks().forEach(function(t){t.stop()});cs=null}}
 function sm2(t){var e=document.getElementById('sm');if(e)e.textContent=t}
+var bcD=null,fLast=0,zxRd=null;
+function zxLoad(){return new Promise(function(ok,no){if(window.ZXing)return ok();var t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';t.onload=ok;t.onerror=no;document.head.appendChild(t)})}
+function bcGet(){if(bcD)return Promise.resolve(bcD);
+  if('BarcodeDetector' in window){try{bcD=new BarcodeDetector();return Promise.resolve(bcD)}catch(e){}}
+  return zxLoad().then(function(){var Z=window.ZXing,h=new Map(),cv=document.createElement('canvas');
+    h.set(Z.DecodeHintType.TRY_HARDER,true);h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.ITF,Z.BarcodeFormat.QR_CODE]);
+    zxRd=new Z.MultiFormatReader();zxRd.setHints(h);
+    bcD={detect:function(el){var w=el.videoWidth||el.width,ht=el.videoHeight||el.height;if(!w||!ht)return Promise.resolve([]);var k=Math.min(1,800/w);cv.width=Math.round(w*k);cv.height=Math.round(ht*k);cv.getContext('2d',{willReadFrequently:true}).drawImage(el,0,0,cv.width,cv.height);
+      try{var r=zxRd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv))));return Promise.resolve([{rawValue:r.getText()}])}catch(e){return Promise.resolve([])}}};return bcD})}
 function beginCam(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){sm2('Kamera haipatikani hapa. Tumia "Chagua Picha" au andika namba.');return}
   navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(m){
     var vd=document.getElementById('vd');if(!vd){m.getTracks().forEach(function(t){t.stop()});return}
     cs=m;vd.srcObject=m;vd.play();
-    if(!('BarcodeDetector' in window)){sm2('Kivinjari hiki hakisomi barcode. Tumia "Chagua Picha" au andika namba.');return}
-    var d=new BarcodeDetector();ci=setInterval(function(){d.detect(vd).then(function(r){if(r.length)found(r[0].rawValue)}).catch(function(){})},400)
+    if(!('BarcodeDetector' in window))sm2('Inapakia kisomaji cha barcode...');
+    bcGet().then(function(d){if(!cs||ci)return;sm2('Elekeza kamera kwenye barcode.');ci=setInterval(function(){if(!ci)return;d.detect(vd).then(function(r){if(r.length&&ci)found(r[0].rawValue)}).catch(function(){})},400)}).catch(function(){sm2('Kisomaji cha barcode hakikupakia (hakuna mtandao?). Tumia "Chagua Picha" au andika namba.')})
   }).catch(function(){sm2('Hakuna ruhusa ya kamera. Tumia "Chagua Picha" au andika namba.')})}
 function newWithCode(){var c=cr.code;openS();sf.code=c;R()}
-function found(c){stopCam();cr={code:c,item:S.svc.filter(function(x){return x.code&&x.code===c})[0]};if(scf==='sell'&&cr.item){var it=cr.item;cr=null;addS(it.id);go('sell');try{ctToast('🛒 '+it.n+' imewekwa kikapuni')}catch(e){}return}R()}
+function found(c){if(Date.now()-fLast<1500)return;fLast=Date.now();stopCam();cr={code:c,item:S.svc.filter(function(x){return x.code&&x.code===c})[0]};if(scf==='sell'&&cr.item){var it=cr.item;cr=null;var ok=addS(it.id);go('sell');if(ok)try{ctToast('🛒 '+it.n+' imewekwa kikapuni')}catch(e){}return}R()}
 function manual(){var c=prompt('Andika namba ya barcode:');if(c&&c.trim())found(c.trim())}
-function fromImg(el){var f=el.files&&el.files[0];if(!f)return;if(!('BarcodeDetector' in window)||!window.createImageBitmap){sm2('Kivinjari hiki hakisomi barcode kwenye picha. Andika namba.');return}
-  createImageBitmap(f).then(function(b){return new BarcodeDetector().detect(b)}).then(function(r){if(r.length)found(r[0].rawValue);else sm2('Hakuna barcode kwenye picha. Jaribu tena.')}).catch(function(){sm2('Imeshindwa kusoma picha.')})}
+function fromImg(el){var f=el.files&&el.files[0];if(!f)return;if(!window.createImageBitmap){sm2('Kivinjari hiki hakisomi picha. Andika namba.');return}
+  sm2('Inasoma picha...');bcGet().then(function(d){return createImageBitmap(f).then(function(b){return d.detect(b)})}).then(function(r){if(r.length)found(r[0].rawValue);else sm2('Hakuna barcode kwenye picha. Jaribu tena.')}).catch(function(){sm2('Imeshindwa kusoma picha.')})}
 function torch(){try{tor=!tor;cs.getVideoTracks()[0].applyConstraints({advanced:[{torch:tor}]})}catch(e){sm2('Tochi haipatikani kwenye simu hii.')}}
 function flow(t){var w=Date.now()-6048e5,u=(t.h||[]).filter(function(x){return x.r==='Mauzo'&&x.t>=w}).reduce(function(a,x){return a-x.d},0);return u>=5?'<b style="color:#1b7a3a">↑ Inauzwa vizuri</b>':u>0?'→ Inauzwa kawaida':'↓ Haiuzwi sana'}
 function scanV(){var r=cr,h;
@@ -2330,6 +2339,7 @@ function saveS(){capS();var n=sf.n.trim();if(!n){msgBox('Weka jina la huduma');r
   if(sf.out&&sf.eid&&onn>0&&sf.cmb===undefined){var t0=gs(sf.eid),l0=t0&&typeof t0.qty==='number'?t0.qty:0;ask2(l0>0?'Bado kuna '+l0+' za mzigo wa zamani. Unataka kuzijumlisha na mzigo mpya ('+onn+') au mzigo mpya uanze tofauti?':'Huna stoo ya zamani. Mzigo mpya ni '+onn+'. Unataka uungane na wa zamani au uanze mzigo mpya tofauti?','Jumlisha pamoja',function(){sf.cmb=true;saveS()},'Anza mzigo mpya (tofauti)',function(){sf.cmb=false;saveS()});return}
   var al=(sf.al===''||sf.al==null)?S.cfg.al0:(Math.floor(Number(sf.al))||0),nq=sf.trk?Math.floor(Number(sf.qty)||0):null;
   var o={n:n,buy:Number(sf.buy)||0,p:Number(sf.p)||0,cat:sf.cat||scat(n),cm:(sf.cm===''||sf.cm==null?null:Math.max(0,Math.min(100,Number(sf.cm)||0))),desc:(sf.desc||'').trim(),img:sf.img||'',code:(sf.code||'').trim(),al:al,exp:(sf.exp||''),wp:Math.max(0,Number(sf.wp)||0),wq:Math.max(0,Math.floor(Number(sf.wq))||0)};if(o.wp>0&&(o.wq<2||o.wp>=o.p)){msgBox(o.wq<2?'Weka idadi ya kuanzia bei ya jumla (angalau 2).':'Bei ya jumla iwe ndogo kuliko bei ya kuuzia.');return}o.kip=!!sf.kip&&!sf.trk&&o.buy>0;
+  var dpc=o.code&&S.svc.filter(function(x){return x.code===o.code&&x.id!==sf.eid})[0],old0=sf.eid?gs(sf.eid):null;if(dpc&&!(old0&&old0.code===o.code)){msgBox('Barcode hii tayari inatumika kwa "'+dpc.n+'". Kila bidhaa iwe na barcode yake.');return}
   if(sf.eid){var t=S.svc.filter(function(x){return x.id===sf.eid})[0],oq=typeof t.qty==='number'?t.qty:null;if(sf.out&&oq>0&&!t.bt)ensureBt(t);var op0=Number(t.p)||0,ob0=Number(t.buy)||0,pc=op0!==o.p,bc=!sf.out&&ob0!==o.buy;if(pc||bc)logAct('price','Amebadilisha bei ya '+n+': '+(pc?'kuuzia '+T(op0)+' → '+T(o.p):'')+(pc&&bc?', ':'')+(bc?'kununua '+T(ob0)+' → '+T(o.buy):''),Math.abs(o.p-op0),t.id);Object.assign(t,o);
     if(sf.out){if(oq===null){t.qty=0;t.h=t.h||[];t.bt=[]}t.buy=onb;if(onn>0){stkS(t,onn,'Ongeza',tm,sf.cmb===true?'Mzigo mpya (umejumlishwa)':'Mzigo mpya',onb);if(sf.cmb===true)mergeBt(t)}delete sf.cmb}
     else if(sf.trk){if(oq===null){t.qty=0;t.h=t.h||[];t.bt=[]}var ob=oq||0;if(nq!==ob)stkS(t,nq-ob,nq>ob?'Ongeza':'Marekebisho',nq>ob?tm:0)}else{delete t.qty}}
