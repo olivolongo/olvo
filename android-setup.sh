@@ -1,0 +1,75 @@
+#!/bin/bash
+set -e
+PKG=android/app/src/main/java/com/olvo/pos
+mkdir -p $PKG
+cat > $PKG/OlvoSmsPlugin.java <<'EOF'
+package com.olvo.pos;
+
+import android.Manifest;
+import android.os.Build;
+import android.telephony.SmsManager;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+import java.util.ArrayList;
+
+@CapacitorPlugin(name = "OlvoSms", permissions = {@Permission(alias = "sms", strings = {Manifest.permission.SEND_SMS})})
+public class OlvoSmsPlugin extends Plugin {
+  @PluginMethod
+  public void send(PluginCall call) {
+    if (getPermissionState("sms") != PermissionState.GRANTED) {
+      requestPermissionForAlias("sms", call, "smsPerm");
+      return;
+    }
+    doSend(call);
+  }
+
+  @PermissionCallback
+  private void smsPerm(PluginCall call) {
+    if (getPermissionState("sms") == PermissionState.GRANTED) {
+      doSend(call);
+    } else {
+      call.reject("Ruhusa ya SMS imekataliwa");
+    }
+  }
+
+  private void doSend(PluginCall call) {
+    String to = call.getString("to");
+    String text = call.getString("text");
+    if (to == null || text == null) {
+      call.reject("Namba au ujumbe haupo");
+      return;
+    }
+    try {
+      SmsManager sm = Build.VERSION.SDK_INT >= 31 ? getContext().getSystemService(SmsManager.class) : SmsManager.getDefault();
+      ArrayList<String> parts = sm.divideMessage(text);
+      sm.sendMultipartTextMessage(to, null, parts, null, null);
+      call.resolve();
+    } catch (Exception e) {
+      call.reject("SMS haikutumwa: " + e.getMessage());
+    }
+  }
+}
+EOF
+cat > $PKG/MainActivity.java <<'EOF'
+package com.olvo.pos;
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+  @Override
+  public void onCreate(Bundle savedInstanceState) {
+    registerPlugin(OlvoSmsPlugin.class);
+    super.onCreate(savedInstanceState);
+  }
+}
+EOF
+# Permissions: SMS (direct sending) and camera (barcode scanner / photos)
+M=android/app/src/main/AndroidManifest.xml
+sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.SEND_SMS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />#' $M
+grep -n "SEND_SMS\|CAMERA\|hardware.camera" $M
