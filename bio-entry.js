@@ -1,4 +1,10 @@
+import { registerPlugin } from '@capacitor/core';
 import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
+
+var OlvoSms = registerPlugin('OlvoSms');
+window.OlvoSmsSend = function (to, text) {
+  return OlvoSms.send({ to: to, text: text });
+};
 
 window.OlvoBio = {
   auth: function (reason) {

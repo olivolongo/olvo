@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="utf-8">
-<script>/*OLVO-UPDATE*/var OLVO_VER=2026121534,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
+<script>/*OLVO-UPDATE*/var OLVO_VER=2026121535,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Olvo POS</title>
 <meta name="claude:search" content="Olvo POS is a point-of-sale app in Swahili for salons and barbershops. Record sales, debts, expenses, stock and staff, and view reports with charts. Green mobile-first design, similar to a small-business till or POS app.">
@@ -2485,6 +2485,7 @@ function smsSend(ph,t){var p=String(ph||'').replace(/[^\d+]/g,''),W=window.WebTo
   try{var a=document.createElement('a');a.href='sms:'+p+'?body='+encodeURIComponent(t);document.body.appendChild(a);a.click();a.remove();return}catch(e){}
   try{navigator.clipboard.writeText(t);msgBox('SMS imeshindwa kufunguka. Ujumbe umenakiliwa, ubandike kwenye SMS.')}catch(e){prompt('Nakili ujumbe:',t)}}
 function smsAuto(ph,t){if(!S.cfg.autoSms)return;var p=String(ph||'').replace(/[^\d+]/g,''),W=window.WebToApk;if(p.length<7)return;
+  if(window.OlvoSmsSend){window.OlvoSmsSend(p,t).then(function(){ctToast('📩 SMS imetumwa kwa '+p)}).catch(function(e){ctToast('SMS haikutumwa: '+String(e&&e.message||e).slice(0,80))});return}
   if(!W||typeof W.sendSms!=='function'){ctToast('SMS ya moja kwa moja haipatikani kwenye toleo hili la app.');return}
   try{W.sendSms(p,t);ctToast('📩 SMS imetumwa kwa '+p)}catch(e){ctToast('SMS haikutumwa: '+String(e&&e.message||e).slice(0,80))}}
 function smsDebtAuto(d){var m=rcMode;rcMode='';var t=rtxt(d);rcMode=m;smsAuto(d.phone,t)}
