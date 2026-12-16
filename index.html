@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="utf-8">
-<script>/*OLVO-UPDATE*/var OLVO_VER=2026121533,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
+<script>/*OLVO-UPDATE*/var OLVO_VER=2026121534,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Olvo POS</title>
 <meta name="claude:search" content="Olvo POS is a point-of-sale app in Swahili for salons and barbershops. Record sales, debts, expenses, stock and staff, and view reports with charts. Green mobile-first design, similar to a small-business till or POS app.">
+<script src="bio.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14532d">
 <link rel="icon" href="icon-192.png">
@@ -3708,16 +3709,18 @@ function loginUILocal(){var e=document.getElementById('lk'),lnk='background:none
   e.innerHTML=lkShell('<h2 style="text-align:center;margin:4px 0 2px">Olvo POS</h2><div style="text-align:center;opacity:.88;margin-bottom:14px">Ingia kwenye akaunti yako</div>'+(lkMsg?'<div class="cd" style="color:#b3261e;background:#fde3e3">'+E(lkMsg)+'</div>':'')+'<div id="lkm" class="cd" style="display:none;color:#b3261e;background:#fde3e3"></div><div class="cd" style="color:var(--fg)"><div id="lkuw" style="display:'+(lkShowU?'block':'none')+'"><div class="mu">Jina ulilojisajili nalo</div><input id="lku" value="'+E(S.lastUser||oname())+'" autocomplete="username" autocapitalize="words" placeholder="Jina, barua pepe, simu au ID ya duka"></div><div class="mu" style="margin-top:'+(lkShowU?'8':'0')+'px">Neno siri</div>'+pwField('lkp1','Neno siri lako','lkTry()')+'</div><button class="bt" onclick="lkTry()">➜ Ingia</button>'+fpBox()+'<button onclick="lkForgot()" style="'+lnk+'">Umesahau neno siri?</button>'+(lkShowU?'':'<button onclick="lkShowU=true;lockUI()" style="'+lnk+'">Mfanyakazi? Badilisha jina</button>')+(fbLinked()?'':(FBon()&&!fbAuthed?'<button onclick="lkMode=\'\';lockUI()" style="'+lnk+'">🔥 Ingia kwa Firebase (barua pepe)</button>':'')+(FBon()?'':'<button onclick="lkMode=\'fbcfg\';lockUI()" style="'+lnk+'">🔥 Weka Firebase</button>')));lkMsg=''}
 var fpTried=false;
 function fpGet(){try{return JSON.parse(localStorage.getItem('olvoFp')||'null')}catch(e){return null}}
-function fpCan(){return !!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext)}
+function fpCan(){return !!(window.OlvoBioOK||(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext))}
+window.addEventListener('olvobio',function(){try{if(lkOn)lockUI()}catch(e){}});
 function fpRand(){return crypto.getRandomValues(new Uint8Array(32))}
 function fpBox(){if(!fpCan())return '<div style="margin-top:12px;color:#bfe8cd;font-size:12px;text-align:center">👆 Alama ya kidole haipatikani hapa. Fungua link ya app kwenye Chrome.</div>';var l='background:none;border:0;color:#bfe8cd;text-decoration:underline;font:inherit;cursor:pointer;display:block;margin:12px auto 0';
   if(!fpGet())return '<label style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;color:#fff"><input type="checkbox" id="fpon" style="width:auto;margin:0"> 👆 Washa alama ya kidole kwenye simu hii</label>';
   if(!fpTried){fpTried=true;setTimeout(fpLogin,400)}
   return '<button class="bt" onclick="fpLogin()">👆 Ingia kwa alama ya kidole</button><button style="'+l+'" onclick="fpOff()">Zima alama ya kidole</button>'}
-async function fpEnroll(key,name){try{var c=await navigator.credentials.create({publicKey:{challenge:fpRand(),rp:{name:'Olvo POS'},user:{id:fpRand(),name:name,displayName:name},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+async function fpEnroll(key,name){if(window.OlvoBioOK){try{await window.OlvoBio.auth('Washa alama ya kidole');localStorage.setItem('olvoFp',JSON.stringify({native:1,key:key}));msgBox('Alama ya kidole imewashwa.')}catch(e){msgBox('Alama ya kidole haikuwashwa. Hakikisha simu ina kidole kilichosajiliwa.')}return}
+  try{var c=await navigator.credentials.create({publicKey:{challenge:fpRand(),rp:{name:'Olvo POS'},user:{id:fpRand(),name:name,displayName:name},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
     localStorage.setItem('olvoFp',JSON.stringify({id:Array.from(new Uint8Array(c.rawId)),key:key}));msgBox('Alama ya kidole imewashwa.')}catch(e){msgBox('Alama ya kidole haikuwashwa. Hakikisha simu ina kufuli ya kidole.')}}
 async function fpLogin(){var f=fpGet();if(!f||!lkOn)return;
-  try{await navigator.credentials.get({publicKey:{challenge:fpRand(),allowCredentials:[{type:'public-key',id:new Uint8Array(f.id),transports:['internal']}],userVerification:'required',timeout:60000}})}catch(e){return}
+  try{if(f.native){if(!window.OlvoBioOK)return;await window.OlvoBio.auth('Ingia kwa alama ya kidole')}else await navigator.credentials.get({publicKey:{challenge:fpRand(),allowCredentials:[{type:'public-key',id:new Uint8Array(f.id),transports:['internal']}],userVerification:'required',timeout:60000}})}catch(e){return}
   if(!lkOn)return;var a=accounts().filter(function(x){return String(x.key)===String(f.key)})[0];if(!a){fpOff();return}
   if(a.key==='owner'&&kicked()){lkErr('Akaunti hii imeingiwa kwenye kifaa kingine. Ingia kwa barua pepe (Firebase).');return}
   cur=a.key==='owner'?ownerU():staffU(a.key);S.lastUser=a.name;save();lkOn=false;lkUser=null;lkFail=0;lkMsg='';v='home';R();lockUI()}

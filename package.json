@@ -1,0 +1,14 @@
+{
+  "name": "olvo-app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "8.0.2",
+    "@capacitor/android": "6.1.2",
+    "@capacitor/core": "6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.1.2",
+    "esbuild": "0.21.5"
+  }
+}

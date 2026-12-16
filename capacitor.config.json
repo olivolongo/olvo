@@ -1,0 +1,6 @@
+{
+  "appId": "com.olvo.pos",
+  "appName": "Olvo POS",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
