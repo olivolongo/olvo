@@ -93,8 +93,13 @@ cat > $PKG/OlvoPrintPlugin.java <<'EOF'
 package com.olvo.pos;
 
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
+import android.webkit.WebView;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -102,6 +107,25 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 @CapacitorPlugin(name = "OlvoPrint")
 public class OlvoPrintPlugin extends Plugin {
+  @PluginMethod
+  public void printPage(PluginCall call) {
+    getActivity().runOnUiThread(new Runnable() {
+      @Override
+      public void run() {
+        try {
+          WebView wv = getBridge().getWebView();
+          PrintManager pm = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
+          String job = "Risiti";
+          PrintDocumentAdapter adapter = wv.createPrintDocumentAdapter(job);
+          pm.print(job, adapter, new PrintAttributes.Builder().build());
+          call.resolve();
+        } catch (Exception e) {
+          call.reject("Kuchapisha kumeshindwa: " + e.getMessage());
+        }
+      }
+    });
+  }
+
   @PluginMethod
   public void open(PluginCall call) {
     String data = call.getString("data");

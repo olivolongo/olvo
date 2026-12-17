@@ -108,3 +108,10 @@ var OlvoPrint = registerPlugin('OlvoPrint');
 window.OlvoRawBT = function (b64) {
   return OlvoPrint.open({ data: b64 });
 };
+
+// window.print() does nothing inside the app: use Android's print dialog (printers or Save as PDF)
+window.print = function () {
+  OlvoPrint.printPage().catch(function (e) {
+    alert(String((e && e.message) || e));
+  });
+};
