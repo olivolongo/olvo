@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="utf-8">
-<script>/*OLVO-UPDATE*/var OLVO_VER=2026121539,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
+<script>/*OLVO-UPDATE*/var OLVO_VER=2026121540,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Olvo POS</title>
 <meta name="claude:search" content="Olvo POS is a point-of-sale app in Swahili for salons and barbershops. Record sales, debts, expenses, stock and staff, and view reports with charts. Green mobile-first design, similar to a small-business till or POS app.">
@@ -2756,6 +2756,7 @@ function drvMark(){if(!drvSnap){msgBox('Bonyeza kwanza "Hifadhi Sasa" ili upate 
 var CTK='olvo_ct_vcf';
 function ctLoad(){try{var a=JSON.parse(localStorage.getItem(CTK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function pickCt(n,p){ctT=[n,p];
+  if(window.OlvoContactsList){window.OlvoContactsList().then(function(L){if(L&&L.length)ctSheet(L);else ctEmpty()}).catch(function(e){if(/ruhusa/i.test(String(e&&e.message||e)))ctEmpty();else ctVcfOpen()});return}
   try{if(navigator.contacts&&navigator.contacts.select){navigator.contacts.select(['name','tel'],{multiple:false}).then(function(res){var c=res&&res[0];if(c)setCt((c.name||[])[0],(c.tel||[])[0])}).catch(function(e){if(!(e&&e.name==='AbortError'))ctVcfOpen()});return}}catch(e){}
   ctVcfOpen()}
 function ctVcfOpen(){var L=ctLoad();if(L.length)ctSheet(L);else ctGuide()}

@@ -115,3 +115,16 @@ window.print = function () {
     alert(String((e && e.message) || e));
   });
 };
+
+// Contacts: read the phone's contact list directly
+var OlvoContacts = registerPlugin('OlvoContacts');
+window.OlvoContactsList = function () {
+  return OlvoContacts.list().then(function (r) {
+    var seen = {}, out = [];
+    ((r && r.contacts) || []).forEach(function (c) {
+      var k = (c.n || '').toLowerCase() + '|' + String(c.p || '').replace(/\D/g, '');
+      if ((c.n || c.p) && !seen[k]) { seen[k] = 1; out.push({ n: c.n, p: c.p }); }
+    });
+    return out;
+  });
+};

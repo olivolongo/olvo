@@ -146,6 +146,77 @@ public class OlvoPrintPlugin extends Plugin {
   }
 }
 EOF
+cat > $PKG/OlvoContactsPlugin.java <<'EOF'
+package com.olvo.pos;
+
+import android.Manifest;
+import android.database.Cursor;
+import android.provider.ContactsContract;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+
+@CapacitorPlugin(name = "OlvoContacts", permissions = {@Permission(alias = "contacts", strings = {Manifest.permission.READ_CONTACTS})})
+public class OlvoContactsPlugin extends Plugin {
+  @PluginMethod
+  public void list(PluginCall call) {
+    if (getPermissionState("contacts") != PermissionState.GRANTED) {
+      requestPermissionForAlias("contacts", call, "ctPerm");
+      return;
+    }
+    doList(call);
+  }
+
+  @PermissionCallback
+  private void ctPerm(PluginCall call) {
+    if (getPermissionState("contacts") == PermissionState.GRANTED) {
+      doList(call);
+    } else {
+      call.reject("Ruhusa ya Contacts imekataliwa");
+    }
+  }
+
+  private String str(Cursor c, int i) {
+    if (i < 0) return "";
+    String s = c.getString(i);
+    return s == null ? "" : s;
+  }
+
+  private void doList(PluginCall call) {
+    Cursor c = null;
+    try {
+      JSArray arr = new JSArray();
+      c = getContext().getContentResolver().query(
+        ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+        new String[]{ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER},
+        null, null, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC");
+      if (c != null) {
+        int ni = c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME);
+        int pi = c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER);
+        while (c.moveToNext()) {
+          JSObject o = new JSObject();
+          o.put("n", str(c, ni));
+          o.put("p", str(c, pi));
+          arr.put(o);
+        }
+      }
+      JSObject r = new JSObject();
+      r.put("contacts", arr);
+      call.resolve(r);
+    } catch (Exception e) {
+      call.reject("Imeshindwa kusoma contacts: " + e.getMessage());
+    } finally {
+      if (c != null) c.close();
+    }
+  }
+}
+EOF
 cat > $PKG/MainActivity.java <<'EOF'
 package com.olvo.pos;
 
@@ -158,11 +229,12 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(OlvoSmsPlugin.class);
     registerPlugin(OlvoCameraPlugin.class);
     registerPlugin(OlvoPrintPlugin.class);
+    registerPlugin(OlvoContactsPlugin.class);
     super.onCreate(savedInstanceState);
   }
 }
 EOF
 # Permissions: SMS (direct sending) and camera (barcode scanner / photos)
 M=android/app/src/main/AndroidManifest.xml
-sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.SEND_SMS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />#' $M
+sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.SEND_SMS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.READ_CONTACTS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />#' $M
 grep -n "SEND_SMS\|CAMERA\|hardware.camera" $M
