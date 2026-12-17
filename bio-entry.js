@@ -2,6 +2,12 @@ import { registerPlugin } from '@capacitor/core';
 import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
 
 var OlvoSms = registerPlugin('OlvoSms');
+var OlvoCam = registerPlugin('OlvoCamera');
+window.OlvoCamReq = function () {
+  return OlvoCam.request().then(function (r) {
+    return !!(r && r.granted);
+  });
+};
 window.OlvoSmsSend = function (to, text) {
   return OlvoSms.send({ to: to, text: text });
 };

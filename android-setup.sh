@@ -55,6 +55,40 @@ public class OlvoSmsPlugin extends Plugin {
   }
 }
 EOF
+cat > $PKG/OlvoCameraPlugin.java <<'EOF'
+package com.olvo.pos;
+
+import android.Manifest;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+
+@CapacitorPlugin(name = "OlvoCamera", permissions = {@Permission(alias = "camera", strings = {Manifest.permission.CAMERA})})
+public class OlvoCameraPlugin extends Plugin {
+  @PluginMethod
+  public void request(PluginCall call) {
+    if (getPermissionState("camera") == PermissionState.GRANTED) {
+      JSObject r = new JSObject();
+      r.put("granted", true);
+      call.resolve(r);
+      return;
+    }
+    requestPermissionForAlias("camera", call, "camPerm");
+  }
+
+  @PermissionCallback
+  private void camPerm(PluginCall call) {
+    JSObject r = new JSObject();
+    r.put("granted", getPermissionState("camera") == PermissionState.GRANTED);
+    call.resolve(r);
+  }
+}
+EOF
 cat > $PKG/MainActivity.java <<'EOF'
 package com.olvo.pos;
 
@@ -65,6 +99,7 @@ public class MainActivity extends BridgeActivity {
   @Override
   public void onCreate(Bundle savedInstanceState) {
     registerPlugin(OlvoSmsPlugin.class);
+    registerPlugin(OlvoCameraPlugin.class);
     super.onCreate(savedInstanceState);
   }
 }
