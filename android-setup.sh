@@ -89,6 +89,39 @@ public class OlvoCameraPlugin extends Plugin {
   }
 }
 EOF
+cat > $PKG/OlvoPrintPlugin.java <<'EOF'
+package com.olvo.pos;
+
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "OlvoPrint")
+public class OlvoPrintPlugin extends Plugin {
+  @PluginMethod
+  public void open(PluginCall call) {
+    String data = call.getString("data");
+    if (data == null) {
+      call.reject("Hakuna data ya kuchapisha");
+      return;
+    }
+    try {
+      Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("rawbt:base64," + data));
+      i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      getContext().startActivity(i);
+      call.resolve();
+    } catch (ActivityNotFoundException e) {
+      call.reject("RawBT haijawekwa kwenye simu");
+    } catch (Exception e) {
+      call.reject("Kuchapisha kumeshindwa: " + e.getMessage());
+    }
+  }
+}
+EOF
 cat > $PKG/MainActivity.java <<'EOF'
 package com.olvo.pos;
 
@@ -100,6 +133,7 @@ public class MainActivity extends BridgeActivity {
   public void onCreate(Bundle savedInstanceState) {
     registerPlugin(OlvoSmsPlugin.class);
     registerPlugin(OlvoCameraPlugin.class);
+    registerPlugin(OlvoPrintPlugin.class);
     super.onCreate(savedInstanceState);
   }
 }

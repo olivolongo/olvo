@@ -102,3 +102,9 @@ navigator.share = function (d) {
       throw e;
     });
 };
+
+// Printing: open RawBT directly through Android
+var OlvoPrint = registerPlugin('OlvoPrint');
+window.OlvoRawBT = function (b64) {
+  return OlvoPrint.open({ data: b64 });
+};
