@@ -238,3 +238,7 @@ EOF
 M=android/app/src/main/AndroidManifest.xml
 sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.SEND_SMS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.READ_CONTACTS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />#' $M
 grep -n "SEND_SMS\|CAMERA\|hardware.camera" $M
+cd "$GITHUB_WORKSPACE"
+mkdir -p assets
+cp logo.png assets/
+npx --yes @capacitor/assets generate --android
