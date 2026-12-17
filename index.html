@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="utf-8">
-<script>/*OLVO-UPDATE*/var OLVO_VER=2026121537,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
+<script>/*OLVO-UPDATE*/var OLVO_VER=2026121538,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Olvo POS</title>
 <meta name="claude:search" content="Olvo POS is a point-of-sale app in Swahili for salons and barbershops. Record sales, debts, expenses, stock and staff, and view reports with charts. Green mobile-first design, similar to a small-business till or POS app.">
@@ -3548,12 +3548,13 @@ function rpAkibaTile(){return '<div style="grid-column:1/-1;background:var(--bg)
   +'<div class="mu" style="font-size:12px;font-weight:700;margin-top:10px">💸 Akiba iliyotumika</div>'+rpGrid(rpPer(akUsedP),'#d32f2f')+'</div>'}
 function akTot(){return Object.keys(S.ak).reduce(function(a,k){return a+Math.max(0,S.ak[k].bal)},0)}
 var OSK='olvoNfSig';
-function osBtn(){return window.WebToApk?'<button class="bt" style="margin:0 0 10px" onclick="osTest()">🔔 Washa arifa za nje ya app</button>':''}
+function osBtn(){return (window.WebToApk||window.OlvoNotifyInit)?'<button class="bt" style="margin:0 0 10px" onclick="osTest()">🔔 Washa arifa za nje ya app</button>':''}
 function osB(){return window.WebToApk}
 function osMeths(){var W=osB(),a=[];if(!W)return a;try{for(var x in W)a.push(x)}catch(e){}try{Object.getOwnPropertyNames(W).forEach(function(k){if(a.indexOf(k)<0)a.push(k)})}catch(e){}return a.filter(function(k){try{return typeof W[k]==='function'}catch(e){return false}})}
 function osCands(){return osMeths().filter(function(k){return /notif|notify|alert/i.test(k)&&!/^(get|cancel|clear|enable|request|dismiss|is|has|check|open|set)/i.test(k)&&!/permission|sound|state|inbox|tags|channel|push/i.test(k)})}
 function osCombos(t,b){var id=Math.floor(Date.now()/1000)%2000000000,w=Date.now()+1500;return [[t,b],[id,t,b],[t,b,id],[String(id),t,b],[t,b,''],[t,b,0],[id,t,b,0],[t,b,1],[t,b,w],[id,t,b,w],[t,b,'default']]}
-function osNotify(t,b){try{var W=osB(),g=null;try{g=JSON.parse(localStorage.getItem(OSK)||'null')}catch(e){}
+function osNotify(t,b){try{if(window.OlvoNotify){window.OlvoNotify(t,b).catch(function(){});return true}}catch(e){}
+  try{var W=osB(),g=null;try{g=JSON.parse(localStorage.getItem(OSK)||'null')}catch(e){}
   if(W&&g&&typeof W[g.m]==='function'){W[g.m].apply(W,osCombos(t,b)[g.i]);return true}}catch(e){}
   try{if(window.Notification&&Notification.permission==='granted'){new Notification(t,{body:b});return true}}catch(e){}
   return false}
@@ -3568,6 +3569,7 @@ function osWatch(){try{if(typeof S==='undefined'||!S)return;var nf=S.nf||[];if(!
   n.slice(-3).forEach(function(x){var m=osMsg(x);osNotify(m[0],m[1])})}catch(e){}}
 setInterval(osWatch,4000);
 function osTest(){var W=osB(),N=String.fromCharCode(10);
+  if(window.OlvoNotifyInit){window.OlvoNotifyInit().then(function(ok){if(!ok){msgBox('Ruhusa ya arifa imekataliwa. Iruhusu kwenye Mipangilio ya simu → Apps → Olvo POS → Notifications.');return}window.OlvoNotify('Olvo POS','Jaribio: arifa zinaonekana nje ✔').then(function(){msgBox('Nimetuma arifa ya jaribio. Angalia juu ya simu. Ikionekana, arifa mpya (mauzo ya wafanyakazi, akiba, leseni) zitaonekana nje kuanzia sasa.')}).catch(function(e){msgBox('Arifa imeshindwa: '+String(e&&e.message||e).slice(0,100))})}).catch(function(e){msgBox('Arifa imeshindwa: '+String(e&&e.message||e).slice(0,100))});return}
   if(!W){msgBox('Arifa za nje zinafanya kazi kwenye app ya APK tu, si kwenye kivinjari.');return}
   try{if(typeof W.requestNotificationPermission==='function')W.requestNotificationPermission()}catch(e){}
   try{W.enableNotifications(true)}catch(e){try{W.enableNotifications()}catch(e2){}}

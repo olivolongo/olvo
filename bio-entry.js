@@ -1,4 +1,5 @@
 import { registerPlugin } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
 
 var OlvoSms = registerPlugin('OlvoSms');
@@ -33,3 +34,36 @@ BiometricAuth.checkBiometry()
     }
   })
   .catch(function () {});
+
+// System-tray notifications
+function olvoChannel() {
+  return LocalNotifications.createChannel({
+    id: 'olvo',
+    name: 'Arifa za Olvo POS',
+    importance: 4,
+    visibility: 1,
+    vibration: true
+  }).catch(function () {});
+}
+window.OlvoNotifyInit = function () {
+  return olvoChannel()
+    .then(function () { return LocalNotifications.checkPermissions(); })
+    .then(function (p) {
+      if (p.display === 'granted') return true;
+      return LocalNotifications.requestPermissions().then(function (r) {
+        return r.display === 'granted';
+      });
+    });
+};
+window.OlvoNotify = function (title, body) {
+  return olvoChannel().then(function () {
+    return LocalNotifications.schedule({
+      notifications: [{
+        id: Math.floor(Date.now() % 2000000000),
+        title: title,
+        body: body,
+        channelId: 'olvo'
+      }]
+    });
+  });
+};
