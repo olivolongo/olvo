@@ -31,7 +31,8 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
-
+      - name: Tengeneza icon
+        run: npx --yes @capacitor/assets generate --android
       - name: Native setup (SMS, camera)
         run: bash android-setup.sh
 
