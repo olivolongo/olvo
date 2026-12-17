@@ -1,4 +1,6 @@
 import { registerPlugin } from '@capacitor/core';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
 
@@ -66,4 +68,37 @@ window.OlvoNotify = function (title, body) {
       }]
     });
   });
+};
+
+// Native sharing: the in-app browser has no Web Share API, so connect it to Android's share sheet.
+function olvoFileToCache(f) {
+  return new Promise(function (ok, no) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var data = String(fr.result).split(',')[1];
+      var name = Date.now() + '-' + String(f.name || 'file').replace(/[^\w.\-]+/g, '_');
+      Filesystem.writeFile({ path: name, data: data, directory: Directory.Cache })
+        .then(function (r) { ok(r.uri); })
+        .catch(no);
+    };
+    fr.onerror = function () { no(fr.error); };
+    fr.readAsDataURL(f);
+  });
+}
+navigator.canShare = function (d) {
+  return !!d && ((d.files && d.files.length > 0) || !!d.text || !!d.title || !!d.url);
+};
+navigator.share = function (d) {
+  d = d || {};
+  var fs = d.files || [];
+  return Promise.all(fs.map(olvoFileToCache))
+    .then(function (uris) {
+      var o = { title: d.title, text: d.text, url: d.url, dialogTitle: d.title || 'Shiriki' };
+      if (uris.length) o.files = uris;
+      return Share.share(o);
+    })
+    .catch(function (e) {
+      if (/cancel/i.test(String((e && e.message) || e))) return;
+      throw e;
+    });
 };
