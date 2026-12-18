@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="utf-8">
-<script>/*OLVO-UPDATE*/var OLVO_VER=2026121540,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
+<script>/*OLVO-UPDATE*/var OLVO_VER=2026121801,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Olvo POS</title>
 <meta name="claude:search" content="Olvo POS is a point-of-sale app in Swahili for salons and barbershops. Record sales, debts, expenses, stock and staff, and view reports with charts. Green mobile-first design, similar to a small-business till or POS app.">
@@ -65,6 +65,24 @@ input{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;ba
 #n b{display:block;font-size:20px}#n .on{color:var(--g2);font-weight:700}
 #fb{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 @media print{#n,#fb,.bt,.hd,.ib,.nop{display:none!important}}
+/*OLVO-PRINT*/
+@page{margin:2mm}
+@media print{
+html,body{background:#fff!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-size:11px!important;color:#000!important}
+#cvT,#cvB,#lk,#fb,#n,.bt,.hd,.ib,.nop{display:none!important}
+#a{max-width:76mm!important;width:100%!important;margin:0!important;overflow:visible!important}
+#a .pad{padding:0!important;background:none!important}
+#a .cd{background:#fff!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:2px 0!important;margin:0 0 4px!important;filter:none!important}
+#a .cd.tn{background:#eef5f0!important;border-radius:8px!important;padding:6px 8px!important}
+#a *{box-shadow:none!important;text-shadow:none!important;animation:none!important;transition:none!important}
+#a .pad{display:flex!important;flex-direction:column!important}
+#a .pad>div[style*="position:absolute"]{position:static!important;order:99;align-self:center;margin:4px auto 0!important;border:0!important}
+#a .tks{display:none!important}
+#a div:has(>.tks){transform:scale(.5)!important;transform-origin:center top!important;height:42px!important;margin:0 auto -2px!important}
+#a .cd[style*="margin-top:14px"]{margin-top:2px!important}
+#a .tkk{stroke-dasharray:none!important;stroke-dashoffset:0!important;opacity:1!important}
+}
 .tr{display:grid;grid-template-columns:24px 1fr 46px 76px;gap:6px;padding:8px 0;border-top:1px solid var(--bd);align-items:center;font-size:12px}
 .tt{grid-template-columns:84px 1fr 52px 56px;font-size:12px}
 .th{color:var(--mu);font-size:12px;border-top:0;background:var(--bg);padding:6px 4px;border-radius:6px}
