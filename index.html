@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="utf-8">
-<script>/*OLVO-UPDATE*/var OLVO_VER=2026121803,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
+<script>/*OLVO-UPDATE*/var OLVO_VER=2026121811,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Olvo POS</title>
 <meta name="claude:search" content="Olvo POS is a point-of-sale app in Swahili for salons and barbershops. Record sales, debts, expenses, stock and staff, and view reports with charts. Green mobile-first design, similar to a small-business till or POS app.">
@@ -65,6 +65,39 @@ input{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;ba
 #n b{display:block;font-size:20px}#n .on{color:var(--g2);font-weight:700}
 #fb{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 @media print{#n,#fb,.bt,.hd,.ib,.nop{display:none!important}}
+/*OLVO-RCP*/
+#rcp{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px}
+#rcp .rcw{background:var(--bg,#e8ece9);border-radius:22px;max-width:340px;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.4)}
+#rcp .rcs{overflow:auto;padding:2px 6px;-webkit-overflow-scrolling:touch}
+#rcp .rcb{display:flex;gap:8px;padding:8px 10px 10px}
+#rcp .rcb .bt{margin:0;flex:1}
+#rcp .rcsh{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 10px 0}
+#rcp .rcsh button{border:0;border-radius:16px;padding:9px 2px;background:var(--cd,#fff);box-shadow:var(--sh,0 2px 6px rgba(0,0,0,.15));font:inherit;font-size:11px;font-weight:800;color:var(--fg,#111);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+#rcp .rcsh button span{font-size:22px;line-height:1}
+#rcp .rcsh .wa{background:#25d366;color:#fff}
+#rcp .rcsht{padding:8px 14px 0;font-size:12px;font-weight:800;opacity:.65}
+#rcp .pad{display:flex!important;flex-direction:column;padding:6px 4px!important}
+#rcp .pad>div[style*="position:absolute"]{position:static!important;order:99;align-self:center;margin:6px auto 2px!important}
+#rcp .tks{display:none!important}
+#rcp .qrm svg{width:72px!important;height:72px!important}
+#rcp .tkg{display:none!important}
+#rcp .tkb{width:56px!important;height:56px!important;margin:0 auto!important}
+#rcp .tkb svg.tk{width:56px!important;height:56px!important}
+#rcp .tkw{margin:2px 0 0!important}
+@media print{
+body.rcp-open>*:not(#rcp){display:none!important}
+html,body{background:#fff!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#rcp{position:static!important;background:none!important;padding:0!important;display:block!important}
+#rcp .rcw{max-width:76mm!important;width:100%!important;background:#fff!important;border-radius:0!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;margin:0!important}
+#rcp .rcs{overflow:visible!important;padding:0!important}
+#rcp .rcb,#rcp .rcsh,#rcp .rcsht{display:none!important}
+#rcp .cd{background:#fff!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:2px 0!important;margin:0 0 4px!important;filter:none!important}
+#rcp .cd.tn{background:#eef5f0!important;border-radius:8px!important;padding:6px 8px!important}
+#rcp *{box-shadow:none!important;text-shadow:none!important}
+#rcp .tkk{stroke-dasharray:none!important;stroke-dashoffset:0!important;opacity:1!important}
+#rcp .tkb{display:none!important}
+}
+
 .tr{display:grid;grid-template-columns:24px 1fr 46px 76px;gap:6px;padding:8px 0;border-top:1px solid var(--bd);align-items:center;font-size:12px}
 .tt{grid-template-columns:84px 1fr 52px 56px;font-size:12px}
 .th{color:var(--mu);font-size:12px;border-top:0;background:var(--bg);padding:6px 4px;border-radius:6px}
@@ -1740,11 +1773,19 @@ function waSale(){var s=last;if(!s)return;var ph=(s.cust&&s.cust.phone)||'';
   ph=String(ph).replace(/[^\d+]/g,'');
   var u=(ph.length>=7?chWa(ph):'https://wa.me/')+'?text='+encodeURIComponent(saleTxt(s));
   var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function rcSms(){var s=last;if(!s)return;var ph=(s.cust&&s.cust.phone)||'';
+  if(!ph){var r=prompt('Namba ya simu ya mteja (mfano 0712345678):','');if(r===null)return;ph=r}
+  smsSend(ph,saleTxt(s))}
+function rcMore(){var s=last;if(!s)return;var t=saleTxt(s);
+  if(navigator.share){navigator.share({title:'Risiti '+No(s),text:t}).catch(function(){});return}
+  try{navigator.clipboard.writeText(t).then(function(){msgBox('Risiti imenakiliwa. Ibandike popote unapotaka kuituma.')})}catch(e){prompt('Nakili risiti:',t)}}
+function rcClose(){var o=document.getElementById('rcp');if(o)o.remove();document.body.classList.remove('rcp-open')}
+function rcPop(){var s=last;if(!s){return}var h=doneV(),k=h.indexOf('<button class="bt" style="background:#25d366;color:#fff" onclick="waSale()">');if(k<0){print();return}var rc=rtCard(s);h=h.slice(0,k-rc.length)+'</div>';rcClose();var o=document.createElement('div');o.id='rcp';o.innerHTML='<div class="rcw"><div class="rcs">'+h+'</div><div class="rcsht">Shea risiti</div><div class="rcsh"><button class="wa" onclick="waSale()"><span>💬</span>WhatsApp</button><button onclick="shareImg(1)"><span>🖼</span>Picha</button><button onclick="rcSms()"><span>✉️</span>SMS</button><button onclick="rcMore()"><span>📤</span>Zaidi</button></div><div class="rcb"><button class="bt" onclick="print()">🖨 Chapisha</button><button class="bt o" onclick="rcClose()">Funga</button></div></div>';o.addEventListener('click',function(e){if(e.target===o)rcClose()});var q=o.querySelector('.pad>div[style*="position:absolute"]'),cd=o.querySelector('.pad>.cd');if(q&&cd){cd.style.position='relative';q.className='qrm';q.style.cssText='position:absolute;top:10px;left:10px;background:#fff;padding:2px;border-radius:8px;border:1px solid var(--bd);line-height:0;z-index:2';cd.insertBefore(q,cd.firstChild)}document.body.appendChild(o);document.body.classList.add('rcp-open');try{animCnt(o)}catch(e){}}
 function doneV(){var s=last;
   return '<div class="pad" style="text-align:center;position:relative">'+qrBlock(s)+(s.void?'<div class="cd" style="background:#fde3e3;color:#b3261e">⛔ Muamala huu umefutwa (hauhesabiwi)</div>':'')+''+(s.void?'<div style="font-size:64px">⛔</div><h2 style="margin:4px">Malipo yamekamilika!</h2>':tickHtml(s.total,'Malipo yamekamilika!',D(s.t,1)))+((S.cfg.addr||S.cfg.phone)?'<div class="mu">'+E([S.cfg.addr,S.cfg.phone].filter(Boolean).join(' • '))+'</div>':'')+'<div class="cd" style="text-align:left;margin-top:14px">'+lgHead()
   +[['Namba ya Mauzo',No(s)],['Tarehe',D(s.t,1)],['Njia ya Malipo',(PMx(s.pay))[0]]].concat(s.cust?[['Mteja',E(s.cust.name)+(s.cust.phone?' • '+E(s.cust.phone):'')]]:[]).concat(s.cust&&(s.pt||s.ptUsed)?[['⭐ Pointi',(s.pt?'+'+s.pt:'')+(s.ptUsed?' (zilizotumika '+s.ptUsed+')':'')+' • jumla '+((lpGet(s.cust.name)||{}).pts||0)]]:[]).concat(s.by?[['Mhudumu',E(s.by)]]:[]).map(function(a){return '<div class="r mu"><span>'+a[0]+'</span><b style="color:var(--fg)">'+a[1]+'</b></div>'}).join('')
   +'<hr style="border:0;border-top:1px solid var(--bd)">'+s.items.map(function(c){return '<div class="r" style="padding:4px 0"><div><b>'+E(c.n)+'</b>'+(c.p?'<br><span class="mu">'+c.q+' x '+f(c.p)+'</span>':'')+'</div><span>'+(c.p?f(c.p*c.q):'')+'</span></div>'}).join('')
-  +(s.disc?'<div class="r mu"><span>Jumla ndogo</span><span>'+T(s.sub)+'</span></div><div class="r" style="color:#d32f2f"><span>Punguzo'+(s.dlab?' ('+E(s.dlab)+')':'')+'</span><b>-'+T(s.disc)+'</b></div>':'')+(s.tax>0&&!s.disc?'<div class="r mu"><span>Jumla ndogo</span><span>'+T(s.sub)+'</span></div>':'')+(s.tax>0?'<div class="r mu"><span>'+E(s.taxl||'Kodi')+'</span><span>'+T(s.tax)+'</span></div>':'')+'<div class="cd tn r" style="margin:8px 0 0"><b>Jumla</b><b style="font-size:20px">'+T(s.total)+'</b></div><div class="mu" style="text-align:center;margin-top:10px">'+E(S.cfg.footer||('Asante kwa kutumia '+S.name.toUpperCase()))+'</div></div>'+rtCard(s)+'<button class="bt" style="background:#25d366;color:#fff" onclick="waSale()">💬 Tuma Risiti kwa WhatsApp</button><button class="bt" style="background:#25d366;color:#fff" onclick="shareImg(1)">🖼 Tuma Risiti kama Picha</button><button class="bt" onclick="print()">🖨 Chapisha Risiti</button><button class="bt o" onclick="rbSale()">🖨 Bluetooth (RawBT)</button>'+(can('void')?'<button class="bt" style="background:var(--bg);border:2px solid #d32f2f;color:#d32f2f" onclick="voidSale('+s.id+')">'+(s.void?'↩ Rudisha Muamala':'<i class="ti"></i> Futa Muamala (katwa mstari)')+'</button>':'')+'<button class="bt o" onclick="go(\'sell\')">🛒 Rudi Chagua Bidhaa</button></div>'}
+  +(s.disc?'<div class="r mu"><span>Jumla ndogo</span><span>'+T(s.sub)+'</span></div><div class="r" style="color:#d32f2f"><span>Punguzo'+(s.dlab?' ('+E(s.dlab)+')':'')+'</span><b>-'+T(s.disc)+'</b></div>':'')+(s.tax>0&&!s.disc?'<div class="r mu"><span>Jumla ndogo</span><span>'+T(s.sub)+'</span></div>':'')+(s.tax>0?'<div class="r mu"><span>'+E(s.taxl||'Kodi')+'</span><span>'+T(s.tax)+'</span></div>':'')+'<div class="cd tn r" style="margin:8px 0 0"><b>Jumla</b><b style="font-size:20px">'+T(s.total)+'</b></div><div class="mu" style="text-align:center;margin-top:10px">'+E(S.cfg.footer||('Asante kwa kutumia '+S.name.toUpperCase()))+'</div></div>'+rtCard(s)+'<button class="bt" style="background:#25d366;color:#fff" onclick="waSale()">💬 Tuma Risiti kwa WhatsApp</button><button class="bt" style="background:#25d366;color:#fff" onclick="shareImg(1)">🖼 Tuma Risiti kama Picha</button><button class="bt" onclick="rcPop()">🖨 Chapisha Risiti</button><button class="bt o" onclick="rbSale()">🖨 Bluetooth (RawBT)</button>'+(can('void')?'<button class="bt" style="background:var(--bg);border:2px solid #d32f2f;color:#d32f2f" onclick="voidSale('+s.id+')">'+(s.void?'↩ Rudisha Muamala':'<i class="ti"></i> Futa Muamala (katwa mstari)')+'</button>':'')+'<button class="bt o" onclick="go(\'sell\')">🛒 Rudi Chagua Bidhaa</button></div>'}
 
 var CALI='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 var fbSavedAt=0,fbChT=0;
@@ -2238,7 +2279,7 @@ var TH='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAMAAAAOusbgAAAB/l
 function tIh(n){return '<img src="'+TH+'" style="width:'+n+'px;height:'+n+'px;object-fit:contain;vertical-align:middle">'}
 SI.svc='<img src="'+TH+'" width="56" height="56" style="object-fit:contain">';
 function SC(){var sm=function(k){return SI[k].replace('width="56" height="56"','width="34" height="34"')};
-  return '<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0 2px">'+[['rep','rep','Mauzo','Angalia ripoti','linear-gradient(145deg,#f7d0dd,#eeb8ca)'],['svc','svc','Sajili bidhaa','Dhibiti huduma','linear-gradient(145deg,#cfe8d0,#b4d6b6)'],['stoo','stoo','Stoo','Dhibiti stoo','linear-gradient(145deg,#d0def2,#b5cbe8)'],['debts','mkopo','Mkopo','Wateja wa mkopo','linear-gradient(145deg,#dcdedb,#c3c6c2)'],['ord','ord','Oda','Oda za wateja','linear-gradient(145deg,#f6e7b8,#ead38e)']].filter(function(c){return allow(c[0])}).map(function(c){
+  return '<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0 2px">'+[['rep','rep','Mauzo','Angalia ripoti','linear-gradient(145deg,#f7d0dd,#eeb8ca)'],['svc','svc','Sajili bidhaa','','linear-gradient(145deg,#cfe8d0,#b4d6b6)'],['stoo','stoo','Stoo','Dhibiti stoo','linear-gradient(145deg,#d0def2,#b5cbe8)'],['debts','mkopo','Mkopo','Wateja wa mkopo','linear-gradient(145deg,#dcdedb,#c3c6c2)'],['ord','ord','Oda','Oda za wateja','linear-gradient(145deg,#f6e7b8,#ead38e)']].filter(function(c){return allow(c[0])}).map(function(c){
     var n=c[0]==='debts'?UDc():c[0]==='ord'?ordN():0,wide=c[0]==='debts'||c[0]==='ord',sub=c[0]==='debts'?(n?'Wateja '+n+' wa mkopo':'Hakuna mkopo'):c[0]==='ord'?(n?'Oda '+n+' zinaendelea':'Hakuna oda'):c[3];
     return '<div onclick="go(\''+c[0]+'\')" style="display:flex;align-items:center;gap:7px;padding:9px 9px;border-radius:22px;background:'+c[4]+';border:0;box-shadow:var(--sh),inset 0 2px 4px rgba(255,255,255,.55);cursor:pointer;position:relative;min-height:56px;'+(wide?'grid-column:span 3;padding:9px 12px;gap:10px':'grid-column:span 2')+'">'+(n?'<span style="position:absolute;top:6px;right:10px;background:#e53935;color:#fff;border-radius:50%;min-width:20px;height:20px;line-height:20px;text-align:center;font-size:12px;font-weight:700">'+n+'</span>':'')+'<span style="flex:none;display:flex;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))">'+sm(c[1])+'</span><div style="min-width:0"><div style="font-size:14px;font-weight:800;color:#0b3d24">'+c[2]+'</div><div style="font-size:10.5px;color:#56655d;line-height:1.15">'+sub+'</div></div></div>'}).join('')+'</div>'}
 function qsr(x){qs=x;document.getElementById('sl').innerHTML=slist()}
@@ -2378,7 +2419,9 @@ function GR(){var d=new Date();return '<div style="display:flex;align-items:cent
 function pack(){var d={act:S.act||[],svc:S.svc,items:S.items,sales:S.sales,debts:S.debts,cu:S.cu||[],lp:S.lp||{},pm:S.pm||{},pmX:S.pmX||[],pmA:S.pmA||{},cl:S.cl||[],cmP:S.cmP||[],att:S.att||[],rx:S.rx||[],xf:S.xf||[],exp:S.exp,mkp:S.mkp||[],ak:S.ak,pay:S.pay,ord:S.ord,set:{name:S.name,seq:S.seq,cfg:(function(c){var o=Object.assign({},c);delete o.pin;delete o.pwd;return o})(S.cfg),owner:S.owner}},j=JSON.stringify({app:'olvo-pos',v:2,t:Date.now(),data:d});
   if(j.length>9e5){var d2=JSON.parse(JSON.stringify(d));d2.svc.forEach(function(x){delete x.img});j=JSON.stringify({app:'olvo-pos',v:2,t:Date.now(),data:d2,noimg:1})}return j}
 function bkname(){var t=new Date();return 'Olvo POS Backup '+ymd(t)+' '+z(t.getHours())+z(t.getMinutes())+'.json'}
-function errT(e){var c=e&&e.code;return c==='needs_reauth'?'Unganisha tena Google Drive: Claude Settings → Connectors.':c==='server_not_connected'?'Google Drive haijaunganishwa. Iongeze: Claude Settings → Connectors.':c==='not_in_manifest'?'Ruhusa ya Google Drive imekataliwa kwa ukurasa huu.':c==='no_mcp'||c==='not_granted'||c==='capability_disabled'?'Muunganisho wa Google Drive haupatikani hapa. Tumia Hifadhi ya Ndani.':c==='server_unavailable'||c==='upstream_error'?'Mtandao au Google Drive haipatikani sasa. Jaribu tena.':c==='tool_error'?'Google Drive imeripoti hitilafu: '+(e.message||''):(e&&e.message)||'Imeshindwa.'}
+var QMSG='Google Drive imejaa (GB 15 za bure zimeisha). Futa faili au picha zisizohitajika, au nunua nafasi zaidi (Google One), kisha jaribu tena.';
+function qFull(e){var m=String((e&&e.message)||e||'');return /quota|storage ?full|storage limit|insufficient|no space|not enough space|nafasi|exceed/i.test(m)}
+function errT(e){if(qFull(e))return QMSG;var c=e&&e.code;return c==='needs_reauth'?'Unganisha tena Google Drive: Claude Settings → Connectors.':c==='server_not_connected'?'Google Drive haijaunganishwa. Iongeze: Claude Settings → Connectors.':c==='not_in_manifest'?'Ruhusa ya Google Drive imekataliwa kwa ukurasa huu.':c==='no_mcp'||c==='not_granted'||c==='capability_disabled'?'Muunganisho wa Google Drive haupatikani hapa. Tumia Hifadhi ya Ndani.':c==='server_unavailable'||c==='upstream_error'?'Mtandao au Google Drive haipatikani sasa. Jaribu tena.':c==='tool_error'?'Google Drive imeripoti hitilafu: '+(e.message||''):(e&&e.message)||'Imeshindwa.'}
 function tryJ(x){try{var o=JSON.parse(x);return o&&o.app==='olvo-pos'?o:null}catch(e){return null}}
 function decodeAny(x,dp){if(dp>5||x==null)return null;if(typeof x==='string'){var o=tryJ(x);if(o)return o;try{o=tryJ(decodeURIComponent(escape(atob(x))));if(o)return o}catch(e){}return null}if(typeof x==='object'){for(var k in x){var r=decodeAny(x[k],dp+1);if(r)return r}}return null}
 function listFiles(p){if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){return[]}}var a=Array.isArray(p)?p:null;if(!a&&p&&typeof p==='object'){for(var k in p){if(Array.isArray(p[k])){a=p[k];break}}}return(a||[]).map(function(x){return{id:x&&(x.id||x.fileId),title:(x&&(x.title||x.name))||''}}).filter(function(x){return x.id&&x.title.indexOf('Olvo POS Backup')===0})}
@@ -2387,7 +2430,7 @@ async function doDrive(auto){if(!hasM()&&hasF())return doFolder(auto);if(bkBusy)
   try{var m=hasM()?await claude.use('mcp'):null;if(!m)throw{code:'no_mcp'};var snap=Date.now(),nm=bkname(),day='Olvo POS Backup '+ymd(bNow());
     if(auto===true){try{var q=await m.callTool('Google Drive','search_files',{query:"title contains '"+day+"'",excludeContentSnippets:true,pageSize:5},{cache:false});if(JSON.stringify(q.payload||q).indexOf(day)>=0){S.bk.dlast=Date.now();S.bk.err='';save();bkMsg='✅ Nakala ya leo tayari ipo kwenye Drive.';bkBusy=false;if(v==='bk'||v==='home')R();return}}catch(x){}}
     await m.callTool('Google Drive','create_file',{title:nm,textContent:pack(),contentMimeType:'application/json',disableConversionToGoogleType:true});
-    S.bk.last=S.bk.dlast=Date.now();S.bk.dsnap=snap;S.bk.where='Google Drive';S.bk.err='';save();bkMsg='✅ Nakala imetumwa: '+nm;
+    S.bk.last=S.bk.dlast=Date.now();S.bk.dsnap=snap;S.bk.where='Google Drive';S.bk.err='';ybRec(nm);save();bkMsg='✅ Nakala imetumwa: '+nm;
     try{var r=await m.callTool('Google Drive','search_files',{query:"title contains 'Olvo POS Backup'",excludeContentSnippets:true,pageSize:10},{cache:false});bkMsg+=JSON.stringify(r.payload||r).indexOf(nm)>=0?' (imethibitishwa kwenye Drive)':' (bado haijaonekana kwenye utafutaji wa Drive)'}catch(e2){}
   }catch(e){S.bk.err=errT(e);save();bkMsg='❌ '+S.bk.err}
   bkBusy=false;if(v==='bk'||v==='home')R()}
@@ -2409,22 +2452,45 @@ function applyR(force){if(!rdata||!rdata.data)return;var d=rdata.data;if(force!=
   if(rsel.sales&&d.sales){S.sales=d.sales;S.xf=d.xf||[];if(d.set&&d.set.seq)S.seq=Math.max(S.seq,d.set.seq);S.pay=d.pay;payInit();if(d.ord)S.ord=d.ord}
   if(rsel.set&&d.set&&d.set.name)S.name=d.set.name;if(rsel.set&&d.set&&d.set.owner&&!S.owner)S.owner=d.set.owner;if(rsel.set&&d.set&&d.set.cfg){var pn=S.cfg.pin;S.cfg=Object.assign(S.cfg,d.set.cfg);S.cfg.pin=pn}
   S.svc.forEach(function(x,i){if(!x.id)x.id=Date.now()+i});save();rdata=null;cart=[];bkMsg='✅ Data imerejeshwa.';go('bk')}
+function dvNeed(){return !!(S.owner&&cur&&!lkOn&&!needReg()&&can('owner')&&(!(S.bk&&S.bk.auto)||!(S.bk&&S.bk.dlast)))}
+function dvGate(){var o=document.getElementById('dvg');
+  if(!dvNeed()){if(o)o.remove();return}
+  if(!o){o=document.createElement('div');o.id='dvg';document.body.appendChild(o)}
+  var direct=hasM()||hasF(),shared=!!drvSnap;
+  o.innerHTML='<div style="position:fixed;inset:0;z-index:99;overflow:auto;background:linear-gradient(160deg,#0b3a8a,#07204f);color:#fff;padding:22px 16px"><div style="max-width:440px;margin:0 auto">'
+   +'<div style="text-align:center;font-size:54px">☁️</div><h2 style="text-align:center;margin:6px 0 4px">Washa Google Drive</h2>'
+   +'<div style="text-align:center;opacity:.92;margin-bottom:14px">Ni lazima kuwasha Google Drive kabla ya kuanza kutumia app. Data yako ya mauzo, madeni na stoo itahifadhiwa Drive ili isipotee hata simu ikipotea.</div>'
+   +(bkMsg?'<div class="cd" style="color:var(--fg)">'+E(bkMsg)+'</div>':'')
+   +'<div class="cd" style="color:var(--fg)"><b>Hatua</b><div style="padding:3px 0">1. Gusa kitufe cha kuwasha hapa chini</div><div style="padding:3px 0">2. '+(direct?'Nakala itahifadhiwa kwenye Drive yenyewe':'Chagua <b>Google Drive</b> kwenye menyu ya Share')+'</div>'+(direct?'':'<div style="padding:3px 0">3. Rudi hapa kisha gusa "Nimehifadhi Drive"</div>')+'</div>'
+   +'<div style="text-align:center;opacity:.85;font-size:12px;margin:2px 0 10px">Nafasi ya bure ya Google ni GB 15 (inagawanywa na Gmail na Picha). Hakikisha una nafasi.</div>'
+   +'<button class="bt" '+(bkBusy?'disabled':'')+' onclick="dvStart()">☁️ Washa Google Drive</button>'
+   +((!direct&&shared)?'<button class="bt" style="background:#fff;color:#0b3a8a" onclick="drvMark()">✅ Nimehifadhi Drive</button>':'')
+   +'</div></div>'}
+function dvStart(){setAuto(true);if(hasM()||hasF())doDrive();else driveShare()}
+function ybRec(nm){try{var y=String(nm||'').slice(16,20);if(!/^\d{4}$/.test(y))return;S.bk.yrs=S.bk.yrs||{};S.bk.yrs[y]=(S.bk.yrs[y]||0)+1}catch(e){}}
+function ybYears(){var b=S.bk||{},cy=bNow().getFullYear(),m={};Object.keys(b.yrs||{}).forEach(function(y){m[y]=1});if(b.dlast)m[new Date(b.dlast).getFullYear()]=1;
+  return Object.keys(m).filter(function(y){return +y<cy&&!(b.cl&&b.cl[y])}).sort()}
+function yrBanner(){if(!can('owner')||!S.bk)return '';if(S.bk.ynT&&Date.now()<S.bk.ynT)return '';var ys=ybYears();if(!ys.length)return '';
+  return '<div class="cd" style="background:#fff3d6;color:#6b4a00"><b>🧹 Safisha nakala za zamani za Drive</b><div class="mu" style="color:#6b4a00;margin:4px 0 8px">Mwaka mpya umeanza. Nakala za mwaka '+ys.join(', ')+' zinaweza kufutwa. Fungua Google Drive, tafuta <b>Olvo POS Backup</b>, chagua nakala za mwaka uliopita, zifute. Nakala za mwaka huu zibaki.</div><div style="display:flex;gap:8px"><button class="bt" style="margin:0;flex:1" onclick="ybDone()">Nimezifuta</button><button class="bt" style="margin:0;flex:1;background:var(--bg);border:2px solid var(--bd);color:var(--fg)" onclick="ybLater()">Baadaye</button></div></div>'}
+function ybDone(){S.bk.cl=S.bk.cl||{};ybYears().forEach(function(y){S.bk.cl[y]=1});save();R()}
+function ybLater(){S.bk.ynT=Date.now()+7*864e5;save();R()}
+function BD(){if(!can('owner'))return '';return yrBanner()+BD0()}
 function bkDue(){var b=S.bk;if(!b.auto||!(hasM()||hasF())||!can('owner')||bkBusy)return false;if(Date.now()-(b.tryAt||0)<18e5)return false;var l=b.dlast||0;if(!l)return true;if(b.freq==='wiki')return Date.now()-l>6048e5;if(b.freq==='mwezi')return Date.now()-l>2592e6;return ymd(new Date(l))!==ymd(bNow())}
 function bkTick(){if(bkDue())doDrive(true)}
 function autoBk(){bkTick()}
-function BD(){if(!can('owner'))return '';if(!hasM()&&!hasF())return drvBanner();var b=S.bk;
-  if(!b.auto&&!b.noAsk)return '<div class="cd" style="background:#e3f0fd;color:#0b4a8a"><b>☁️ Washa backup ya kila siku kwenye Google Drive</b><div class="mu" style="color:#0b4a8a;margin:4px 0 8px">Data yako ihifadhiwe yenyewe mara moja kila siku unapofungua app. Inalinda dhidi ya kupoteza simu.</div><div style="display:flex;gap:8px"><button class="bt" style="margin:0;flex:1" onclick="setAuto(true)">Washa</button><button class="bt" style="margin:0;flex:1;background:var(--bg);border:2px solid var(--bd);color:var(--fg)" onclick="S.bk.noAsk=true;save();R()">Baadaye</button></div></div>';
-  if(b.auto&&b.err){var dd=b.dlast?Math.floor((Date.now()-b.dlast)/864e5):null;if(dd===null||dd>=2)return '<div class="cd r" style="background:#fde3e3;color:#b3261e;cursor:pointer" onclick="bt=\'drive\';go(\'bk\')"><span>'+tIc(18)+' Backup ya Drive haijafanikiwa'+(dd!==null?' kwa siku '+dd:'')+': '+E(b.err)+'</span><b>›</b></div>'}
+function BD0(){if(!can('owner'))return '';if(!hasM()&&!hasF())return drvBanner();var b=S.bk;
+  if(!b.auto&&!b.noAsk)return '<div class="cd" style="background:#e3f0fd;color:#0b4a8a"><b>☁️ Washa backup ya kila siku kwenye Google Drive</b><div class="mu" style="color:#0b4a8a;margin:4px 0 8px">Data yako ihifadhiwe yenyewe mara moja kila siku unapofungua app. Inalinda dhidi ya kupoteza simu.</div><div style="display:flex;gap:8px"><button class="bt" style="margin:0;flex:1" onclick="setAuto(true)">Washa</button></div></div>';
+  if(b.auto&&b.err){var dd=b.dlast?Math.floor((Date.now()-b.dlast)/864e5):null;if(dd===null||dd>=2||b.err===QMSG)return '<div class="cd r" style="background:#fde3e3;color:#b3261e;cursor:pointer" onclick="bt=\'drive\';go(\'bk\')"><span>'+tIc(18)+' Backup ya Drive haijafanikiwa'+(dd!==null?' kwa siku '+dd:'')+': '+E(b.err)+'</span><b>›</b></div>'}
   return ''}
 function bkV(){var b=S.bk,F={siku:'Kila siku',wiki:'Kila wiki',mwezi:'Kila mwezi'},body;
   var box=function(x){return '<div class="cd" style="background:#e3f0fd;color:#0b4a8a">'+x+'</div>'},ok=function(l){return '<div style="padding:3px 0">✔ '+l+'</div>'};
   if(bt==='drive')body='<div class="cd r" style="justify-content:flex-start"><span style="font-size:36px">☁️</span><div><b>Hifadhi Nakala kwa Google Drive</b><div class="mu">Hakikisha data zako zinalindwa na kuhifadhiwa kwenye Google Drive yako.</div></div></div>'
-    +'<div class="cd r"><div><b>Washa Backup ya Google Drive</b><div class="mu">Hifadhi yenyewe kila siku unapofungua app</div></div><input type="checkbox" style="width:auto;transform:scale(1.5)" '+(b.auto?'checked':'')+' onchange="setAuto(this.checked)"></div>'
+    +'<div class="cd r"><div><b>Washa Backup ya Google Drive</b><div class="mu">Hifadhi yenyewe kila siku unapofungua app</div></div><input type="checkbox" style="width:auto;transform:scale(1.5)" '+(b.auto?'checked':'')+' onchange="if(!this.checked){this.checked=true;msgBox(\'Google Drive ni lazima, haiwezi kuzimwa.\');return}setAuto(true)"></div>'
     +'<div class="cd r"><div><b>Mara kwa Mara ya Backup</b><div class="mu">Siku = mara moja kila siku mpya. Inajaribu pia kila baada ya muda ukiwa umeifungua.</div></div><select onchange="S.bk.freq=this.value;save()">'+Object.keys(F).map(function(k){return '<option value="'+k+'"'+(b.freq===k?' selected':'')+'>'+F[k]+'</option>'}).join('')+'</select></div>'
     +(b.last?'<div class="cd tn"><b>✅ Nakala ya mwisho</b><div>'+D(b.last,1)+' • '+E(b.where)+'</div></div>':'')
     +(b.dlast?'<div class="mu" style="margin:0 4px 8px">☁️ Drive ya mwisho: '+D(b.dlast,1)+'</div>':'')+'<button class="bt" '+(bkBusy?'disabled':'')+' onclick="hasM()||hasF()?doDrive():driveShare()">☁️ Hifadhi Sasa</button><button class="bt" style="background:var(--bg);border:2px solid var(--g2);color:var(--g2)" onclick="drvMark()">✅ Nimehifadhi Drive (weka tick)</button>'+drvFolderCard()+'<button class="bt" style="background:var(--bg);border:2px solid var(--g2);color:var(--g2)" onclick="go(\'rs\')">↻ Rejesha Data</button>'
     +'<div style="height:10px"></div>'+box(hasF()&&!hasM()?'ℹ️ Nakala inahifadhiwa kwenye folda ya Drive uliyochagua kwenye simu. Inahitaji intaneti.':hasM()?'ℹ️ Nakala inahifadhiwa kwenye Google Drive uliyounganisha kwenye Claude. Inahitaji intaneti.':'ℹ️ Hakuna kuingia wala kujisajili. Ukiwasha hapo juu, kila siku utaona kitufe cha kugusa mara moja kutuma nakala kwenye Google Drive (kupitia Share). Kwa backup ya moja kwa moja kabisa tumia tabo ya 🔥 Firebase.')
-    +'<div class="cd tn"><b>Kwa Nini Utumie Google Drive?</b>'+ok('Data zako hazipotei hata kama simu itapotea')+ok('Unaweza kurejesha data kwa urahisi')+ok('Hifadhi salama na ya kuaminika')+ok('Inatumia intaneti ya kawaida')+'</div>';
+    +'<div class="cd tn"><b>Kwa Nini Utumie Google Drive?</b>'+ok('Data zako hazipotei hata kama simu itapotea')+ok('Unaweza kurejesha data kwa urahisi')+ok('Hifadhi salama na ya kuaminika')+ok('Inatumia intaneti ya kawaida')+ok('Nafasi ya bure ni GB 15, inagawanywa na Gmail na Picha. Ikijaa, backup itashindwa na utaonywa')+'</div>';
   else if(bt==='fb')body=fbBody();
 
   else body='<div class="cd"><b>📱 Hifadhi ya Ndani</b><div class="mu">Hifadhi nakala ya data zako kama faili kwenye simu, kisha uihifadhi mahali salama (mfano Google Drive kwa mkono).</div></div><button class="bt" onclick="saveLocal()">💾 Hifadhi Faili kwenye Simu</button><label class="bt" style="background:var(--bg);border:2px solid var(--g2);color:var(--g2)">📁 Rejesha kutoka Faili<input type="file" accept=".json,application/json" style="display:none" onchange="fromFile(this)"></label>'+(b.last&&b.where==='Simu'?'<div class="cd tn" style="margin-top:10px"><b>✅ Nakala ya mwisho</b><div>'+D(b.last,1)+'</div></div>':'');
@@ -2527,8 +2593,8 @@ function drvBanner(){if(!drvDue())return '';return '<div class="cd" style="backg
 function hasF(){try{var W=window.WebToApk;return !!(W&&W.hasFolderAccess&&String(W.hasFolderAccess())==='true')}catch(e){return false}}
 async function doFolder(auto){if(bkBusy)return;bkBusy=true;S.bk.tryAt=Date.now();bkMsg=auto===true?'Backup ya kila siku inaendelea...':'Inahifadhi kwenye folda ya Drive...';if(v==='bk')R();
   try{var W=window.WebToApk,nm=bkname(),snap=Date.now(),r=await Promise.resolve(W.writeTextFile(nm,pack()));if(String(r)==='false')throw{message:'Imeshindwa kuandika kwenye folda. Chagua folda tena.'};
-    S.bk.last=S.bk.dlast=Date.now();S.bk.dsnap=snap;S.bk.where='Google Drive';S.bk.err='';save();bkMsg='✅ Nakala imehifadhiwa kwenye Drive: '+nm}
-  catch(e){S.bk.err=(e&&e.message)||'Imeshindwa kuhifadhi.';save();bkMsg='❌ '+S.bk.err}
+    S.bk.last=S.bk.dlast=Date.now();S.bk.dsnap=snap;S.bk.where='Google Drive';S.bk.err='';ybRec(nm);save();bkMsg='✅ Nakala imehifadhiwa kwenye Drive: '+nm}
+  catch(e){S.bk.err=qFull(e)?QMSG:((e&&e.message)||'Imeshindwa kuhifadhi.');save();bkMsg='❌ '+S.bk.err}
   bkBusy=false;if(v==='bk'||v==='home')R()}
 function drvPick(){var W=window.WebToApk,L=[[],['olvo'],['olvo','olvo'],[true],[1],['olvo','olvo','olvo']],i=0;if(!W||!W.requestFolderAccess){bkMsg='❌ APK hii haina uwezo wa kuchagua folda.';R();return}
   function nx(){if(i>=L.length){bkMsg='❌ Imeshindwa kufungua uchaguzi wa folda.';R();return}var a=L[i++],bad=function(m){if(/not found/i.test(m))return nx();bkMsg='❌ '+m;R()};try{Promise.resolve(W.requestFolderAccess.apply(W,a)).then(function(){bkMsg='Chagua folda ndani ya Drive, kisha gusa USE THIS FOLDER. Ukimaliza utarudi hapa.';R()},function(e){bad(String(e&&e.message||e))})}catch(e){bad(String(e&&e.message||e))}}nx()}
@@ -2746,14 +2812,15 @@ function debtIn(a,b){return (S.pay||[]).filter(function(p){return p.did&&p.t>=a&
   return q+(p.a||0)},0)}
 function debtPaid(a,b){return payInM(a,b,0,1)}
 var drvSnap=0;
-async function driveShare(){var snap=Date.now(),nm=bkname(),data=pack();
+var drvNm='';
+async function driveShare(){var snap=Date.now(),nm=bkname(),data=pack();drvNm=nm;
   try{var file=new File([data],nm,{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:nm,text:'Nakala ya Olvo POS'});drvSnap=snap;bkMsg='Chagua Google Drive kwenye Share, kisha gusa "Nimehifadhi Drive" hapa chini ili tick za bluu ziwake.';R();return}
   }catch(e){if(e&&e.name==='AbortError'){bkMsg='Umeghairi.';R();return}}
   await saveLocal();drvSnap=snap;bkMsg='Faili limehifadhiwa kwenye simu ('+nm+'). Lipakie Google Drive kupitia app ya Drive, kisha gusa "Nimehifadhi Drive" hapa chini.';R()}
 function drvMark(){if(!drvSnap){msgBox('Bonyeza kwanza "Hifadhi Sasa" ili upate faili la nakala, ulipakie Drive.');return}
   if(!confirm('Je, faili la nakala limepakiwa kwenye Google Drive?'))return;
-  S.bk.last=S.bk.dlast=Date.now();S.bk.dsnap=drvSnap;S.bk.where='Google Drive';S.bk.err='';save();drvSnap=0;bkMsg='✅ Imewekwa alama. Mauzo yote hadi wakati wa nakala yana tick ya bluu.';R()}
+  S.bk.last=S.bk.dlast=Date.now();S.bk.dsnap=drvSnap;S.bk.where='Google Drive';S.bk.err='';ybRec(drvNm||bkname());save();drvSnap=0;bkMsg='✅ Imewekwa alama. Mauzo yote hadi wakati wa nakala yana tick ya bluu.';R()}
 var CTK='olvo_ct_vcf';
 function ctLoad(){try{var a=JSON.parse(localStorage.getItem(CTK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function pickCt(n,p){ctT=[n,p];
@@ -4380,6 +4447,7 @@ function R(){
   n.style.display=nv?'flex':'none';var cvb=document.getElementById('cvB');if(cvb)cvb.style.display=nv?'block':'none';
   n.innerHTML=[['home','Mwanzo'],['sales','Mauzo'],['stoo','Stoo'],['debts','Madeni'],['rep','Ripoti']].filter(function(t){return allow(t[0])}).map(function(t){return '<button class="'+(v===t[0]||(t[0]==='stoo'&&v==='alert')?'on':'')+'" onclick="go(\''+t[0]+'\')">'+NI[t[0]]+t[1]+'</button>'}).join('');
   document.getElementById('fb').innerHTML=((v==='home'||v==='svc'||v==='sell')&&cart.length)?'<button class="bt" style="margin:0" onclick="go(\'cart\')">🛒 '+cnt()+' vitu = '+T(net())+' ›</button>':'';
+  try{dvGate()}catch(e){}
 }
 
 /* ===== Leseni (kipindi cha majaribio + namba ya leseni) ===== */
@@ -4408,6 +4476,8 @@ function lcApply(raw){if(LIC.admin)return 'Leseni sasa inawashwa na msimamizi kw
 function licClose(){licHide();R()}
 function lcDate(t){var d=new Date(t),p=function(n){return(n<10?'0':'')+n};return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()}
 function licHide(){var e=document.getElementById('lic');if(e)e.style.display='none'}
+function sidFor(u){return lcEnc(lcH('olvo-sid|'+String(u))%1073741824,6)}
+function sidFresh(){return !((LS.used&&LS.used.length)||LS.exp||LS.se||LS.sidNew)}
 function licCopy(){var t=LS.sid;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);alert('ID imenakiliwa: '+t);return}}catch(e){}var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');alert('ID imenakiliwa: '+t)}catch(e){}document.body.removeChild(a)}
 function toastN(h,m){try{var o=document.getElementById('toastN');if(o)o.remove();var e=document.createElement('div');e.id='toastN';
   e.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:2147483000;max-width:460px;margin:0 auto;padding:13px 15px;border-radius:18px;background:linear-gradient(135deg,#1b7a3a,#2fb857);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:11px;align-items:flex-start;cursor:pointer;transform:translateY(-130%);transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .35s';
@@ -4424,7 +4494,7 @@ async function licSyncSrv(){try{licLink();if(!FBon()||!FB.uid||(S.owner&&S.owner
   try{var lk=await fbFetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+encodeURIComponent(FB.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:tok})});var ca=Number(lk.users&&lk.users[0]&&lk.users[0].createdAt);if(ca&&ca!==LS.ct){LS.ct=ca;ch=true}}catch(e){if(e.net)throw e}
   var se=0;try{var r=await fbFetch(fbBase()+FB.uid+'_sl',{headers:{Authorization:'Bearer '+tok}});se=Number(r.fields&&r.fields.exp&&r.fields.exp.integerValue)||0}catch(e){if(e.status!==404)throw e}
   if(se!==(LS.se||0)){LS.se=se;ch=true}
-  var okId=!!LS.sidNew;if(!LS.sidNew){try{var ri=await fbFetch(fbBase()+FB.uid+'_id',{headers:{Authorization:'Bearer '+tok}}),cs=ri.fields&&ri.fields.sid&&ri.fields.sid.stringValue;if(cs&&cs!==LS.sid){LS.sid=cs;ch=true}okId=true}catch(e){okId=e.status===404}}
+  var okId=!!LS.sidNew;if(!LS.sidNew){try{var ri=await fbFetch(fbBase()+FB.uid+'_id',{headers:{Authorization:'Bearer '+tok}}),cs=ri.fields&&ri.fields.sid&&ri.fields.sid.stringValue;if(cs&&cs!==LS.sid){LS.sid=cs;ch=true}okId=true}catch(e){okId=e.status===404;if(e.status===404&&sidFresh()){var d1=sidFor(FB.uid);if(d1!==LS.sid){LS.sid=d1;ch=true}}}}
   lsv();
   if(okId&&S.owner)try{await fbFetch(fbBase()+FB.uid+'_id',{method:'PATCH',headers:H,body:JSON.stringify({fields:{sid:{stringValue:LS.sid},email:{stringValue:String(FB.email||'')},name:{stringValue:String(oname()||'')},duka:{stringValue:String(S.name||'')},ph:{stringValue:String((S.owner&&S.owner.phone)||'')},t:{integerValue:String(Date.now())}}})});if(LS.sidNew){delete LS.sidNew;lsv()}}catch(e){}
   if(ch)R()}catch(e){}}
@@ -4482,6 +4552,7 @@ async function licSync(push){if(LIC.admin)return licSyncSrv();try{licLink();if(!
     if(c.t0&&c.t0<LS.t0){LS.t0=c.t0;ch=true}
     (c.used||[]).forEach(function(u){if(LS.used.indexOf(u)<0){LS.used.push(u);ch=true}});
     LS.log=LS.log||[];(c.log||[]).forEach(function(x){if(!LS.log.some(function(y){return y.t===x.t}))LS.log.push(x)})}
+  if(!ds&&sidFresh()){var d0=sidFor(FB.uid);if(d0!==LS.sid){LS.sid=d0;ch=true}}
   if(ch)lsv();
   var mine=JSON.stringify({sid:LS.sid,t0:LS.t0,exp:LS.exp||0,used:LS.used,log:LS.log||[]});
   if(push||!ds||ds!==mine)await fbFetch(licUrl(),{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({fields:{d:{stringValue:mine}}})});
