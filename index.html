@@ -2467,7 +2467,7 @@ function dvGate(){var o=document.getElementById('dvg');
    +(bkMsg?'<div class="cd" style="color:var(--fg)">'+E(bkMsg)+'</div>':'')
    +'<div class="cd" style="color:var(--fg)"><b>Hatua</b><div style="padding:3px 0">1. Gusa kitufe cha kuwasha hapa chini</div><div style="padding:3px 0">2. '+(direct?'Nakala itahifadhiwa kwenye Drive yenyewe':'Chagua <b>Google Drive</b> kwenye menyu ya Share')+'</div>'+(direct?'':'<div style="padding:3px 0">3. Rudi hapa kisha gusa "Nimehifadhi Drive"</div>')+'</div>'
    +'<div style="text-align:center;opacity:.85;font-size:12px;margin:2px 0 10px">Nafasi ya bure ya Google ni GB 15 (inagawanywa na Gmail na Picha). Hakikisha una nafasi.</div>'
-   +(direct?'':gasUI())
+   
    +((window.WebToApk&&window.WebToApk.requestFolderAccess&&!hasF()&&!hasM())?'<button class="bt" style="background:#fff;color:#0b3a8a" onclick="drvPick()">📁 Chagua folda ya Drive (yenyewe kila saa)</button>':'')
    +'<button class="bt" '+(bkBusy?'disabled':'')+' onclick="dvStart()">☁️ '+((S.bk&&S.bk.dlast)?'Hifadhi sasa':'Washa Google Drive')+'</button>'
    +((!direct&&shared)?'<button class="bt" style="background:#fff;color:#0b3a8a" onclick="drvMark()">✅ Nimehifadhi Drive</button>':'')
@@ -2520,10 +2520,10 @@ function bkV(){var b=S.bk,F={saa:'Kila saa',siku:'Kila siku',wiki:'Kila wiki',mw
   var box=function(x){return '<div class="cd" style="background:#e3f0fd;color:#0b4a8a">'+x+'</div>'},ok=function(l){return '<div style="padding:3px 0">✔ '+l+'</div>'};
   if(bt==='drive')body='<div class="cd r" style="justify-content:flex-start"><span style="font-size:36px">☁️</span><div><b>Hifadhi Nakala kwa Google Drive</b><div class="mu">Hakikisha data zako zinalindwa na kuhifadhiwa kwenye Google Drive yako.</div></div></div>'
     +'<div class="cd r"><div><b>Washa Backup ya Google Drive</b><div class="mu">Hifadhi yenyewe kila siku unapofungua app</div></div><input type="checkbox" style="width:auto;transform:scale(1.5)" '+(b.auto?'checked':'')+' onchange="if(!this.checked){this.checked=true;msgBox(\'Google Drive ni lazima, haiwezi kuzimwa.\');return}setAuto(true)"></div>'
-    +'<div class="cd tn"><b>⚡ Yenyewe baada ya kila muamala</b><div class="mu">Ukifanya mauzo, deni, matumizi au badiliko lolote, nakala mpya inahifadhiwa yenyewe baada ya sekunde chache (angalau dakika 30 kati ya nakala mbili). Inahitaji ruhusa ya folda ya Drive, au Apps Script hapa chini.</div></div>'
+    +'<div class="cd tn"><b>⚡ Yenyewe baada ya kila muamala</b><div class="mu">Ukifanya mauzo, deni, matumizi au badiliko lolote, nakala mpya inahifadhiwa yenyewe baada ya sekunde chache (angalau dakika 30 kati ya nakala mbili). Inahitaji ruhusa ya folda ya Drive.</div></div>'
     +(b.last?'<div class="cd tn"><b>✅ Nakala ya mwisho</b><div>'+D(b.last,1)+' • '+E(b.where)+'</div></div>':'')
     +(b.dlast?'<div class="mu" style="margin:0 4px 8px">☁️ Drive ya mwisho: '+D(b.dlast,1)+'</div>':'')+'<button class="bt" '+(bkBusy?'disabled':'')+' onclick="hasM()||hasF()||hasG()?doDrive():driveShare()">☁️ Hifadhi Sasa</button><button class="bt" style="background:var(--bg);border:2px solid var(--g2);color:var(--g2)" onclick="drvMark()">✅ Nimehifadhi Drive (weka tick)</button>'+drvFolderCard()+'<button class="bt" style="background:var(--bg);border:2px solid var(--g2);color:var(--g2)" onclick="go(\'rs\')">↻ Rejesha Data</button>'
-    +gasUI()+'<div style="height:10px"></div>'+box(hasF()&&!hasM()?'ℹ️ Nakala inahifadhiwa kwenye folda ya Drive uliyochagua kwenye simu. Inahitaji intaneti.':hasM()?'ℹ️ Nakala inahifadhiwa kwenye Google Drive uliyounganisha kwenye Claude. Inahitaji intaneti.':'ℹ️ Hakuna kuingia wala kujisajili. Ukiwasha hapo juu, kila siku utaona kitufe cha kugusa mara moja kutuma nakala kwenye Google Drive (kupitia Share). Kwa backup ya moja kwa moja kabisa tumia tabo ya 🔥 Firebase.')
+    +'<div style="height:10px"></div>'+box(hasF()&&!hasM()?'ℹ️ Nakala inahifadhiwa kwenye folda ya Drive uliyochagua kwenye simu. Inahitaji intaneti.':hasM()?'ℹ️ Nakala inahifadhiwa kwenye Google Drive uliyounganisha kwenye Claude. Inahitaji intaneti.':'ℹ️ Hakuna kuingia wala kujisajili. Ukiwasha hapo juu, kila siku utaona kitufe cha kugusa mara moja kutuma nakala kwenye Google Drive (kupitia Share). Kwa backup ya moja kwa moja kabisa tumia tabo ya 🔥 Firebase.')
     +'<div class="cd tn"><b>Kwa Nini Utumie Google Drive?</b>'+ok('Data zako hazipotei hata kama simu itapotea')+ok('Unaweza kurejesha data kwa urahisi')+ok('Hifadhi salama na ya kuaminika')+ok('Inatumia intaneti ya kawaida')+ok('Nafasi ya bure ni GB 15, inagawanywa na Gmail na Picha. Ikijaa, backup itashindwa na utaonywa')+'</div>';
   else if(bt==='fb')body=fbBody();
 
@@ -2619,6 +2619,13 @@ async function fbLoginGo(create){var w=lkWait();if(w){lkErr(w);return}var em=fv(
     if(!S.owner){S.owner={name:em.split('@')[0],phone:'',t:Date.now()}}}
   S.owner.uid=FB.uid;S.owner.email=FB.email||em;S.cfg.pwd=pw;S.cfg.pin=S.cfg.pin||'';S.lastUser=oname();FB.auto=true;fbSv();fbAuthed=true;lkFail=0;
   rstMode=false;cur=ownerU();save();lkOn=false;lkMode='';lkMsg='';v='home';R();logAct('lock','Ameingia kwa barua pepe (Firebase)',0,0,oname());lockUI();fbSessClaim();licSync();setTimeout(bkTick,1500);setTimeout(function(){fbSave(true)},2500)}
+var _fbLG=fbLoginGo,lkSpinB=false;
+function lkSpin(on){try{var c=document.getElementById('lk');if(!c)return;var bs=c.querySelectorAll('button.bt');
+if(on){if(!document.getElementById('lksp')){var s=document.createElement('style');s.id='lksp';s.textContent='@keyframes lkr{to{transform:rotate(360deg)}}.lkspin{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:lkr .7s linear infinite;vertical-align:-3px;margin-right:8px}';document.head.appendChild(s)}
+for(var i=0;i<bs.length;i++){var b=bs[i];if(/fbLoginGo\(false\)/.test(b.getAttribute('onclick')||'')){b.setAttribute('data-h',b.innerHTML);b.innerHTML='<span class="lkspin"></span>Inaingia...'}b.disabled=true;b.style.opacity='.75'}}
+else{for(var j=0;j<bs.length;j++){var d=bs[j],h=d.getAttribute('data-h');if(h!==null){d.innerHTML=h;d.removeAttribute('data-h')}d.disabled=false;d.style.opacity=''}}}catch(e){}}
+fbLoginGo=async function(c){if(lkSpinB)return;lkSpinB=true;var m=document.getElementById('lkm');if(m)m.style.display='none';lkSpin(true);try{return await _fbLG(c)}finally{lkSpinB=false;lkSpin(false)}};
+
 async function fbForgot(){var em=fv('fle');if(!em){lkErr('Andika barua pepe yako kwanza.');return}
   try{await fbFetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+encodeURIComponent(FB.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestType:'PASSWORD_RESET',email:em})});alert('Barua ya kubadilisha neno siri imetumwa kwa '+em+'. Angalia Inbox (na Spam).')}
   catch(e){lkErr(e.net?'Hakuna mtandao.':e.message)}}
@@ -3543,7 +3550,7 @@ function xmPay(){var m=xmGet();if(!m)return;var a=Math.floor(Number((document.ge
   var pid=Date.now();m.pd=(m.pd||0)+a;(m.pays=m.pays||[]).push({id:pid,t:pid,amt:a});S.exp.push({id:pid+1,cat:m.cat||'Zingine',amt:a,note:'Malipo ya mkopo: '+m.note+(m.name?' ('+m.name+')':''),t:pid,dv:myDv(),by:uname(),mkid:m.id,mkpid:pid});save();tickToast(a,m.pd>=m.amt?'Mkopo umelipwa wote':'Malipo yamehifadhiwa');R()}
 function xmPayDel(pid){var m=xmGet();if(!m)return;if(!confirm('Futa malipo haya? Pia yataondolewa kwenye matumizi.'))return;var p=(m.pays||[]).filter(function(x){return x.id===pid})[0];if(!p)return;m.pays=m.pays.filter(function(x){return x.id!==pid});m.pd=Math.max(0,(m.pd||0)-p.amt);S.exp=(S.exp||[]).filter(function(e){return e.mkpid!==pid});save();R()}
 function xmDel(){var m=xmGet();if(!m)return;if(!confirm('Futa mkopo huu na malipo yake yote? Malipo yaliyokwisha andikwa kwenye matumizi pia yataondolewa.'))return;S.exp=(S.exp||[]).filter(function(e){return e.mkid!==m.id});S.mkp=S.mkp.filter(function(x){return x.id!==m.id});save();xmId=null;go('stoo')}
-function exfV(){var x=exid?S.exp.filter(function(e){return e.id===exid})[0]:null,o=x||{cat:'Umeme',amt:'',note:'',t:Date.now()},d=new Date(o.t),dv=ymd(d)+'T'+z(d.getHours())+':'+z(d.getMinutes());
+function exfV(){var x=exid?S.exp.filter(function(e){return e.id===exid})[0]:null,o=x||{cat:exPre||'Umeme',amt:'',note:'',t:exPreT||Date.now()},d=new Date(o.t),dv=ymd(d)+'T'+z(d.getHours())+':'+z(d.getMinutes());
   return H(x?'Hariri Matumizi':'Ongeza Matumizi','stoo')+'<div class="pad"><div class="cd"><div class="mu">Kategoria *</div><select id="xc" style="width:100%;padding:12px">'+Object.keys(EC).map(function(k){return '<option'+(o.cat===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select><div class="mu" style="margin-top:8px">Kiasi (TSh) *</div><input id="xa" type="number" inputmode="numeric" value="'+V(o.amt)+'"><div class="mu" style="margin-top:8px">Maelezo (si lazima)</div><input id="xn" value="'+V(o.note)+'" placeholder="Mfano: Bili ya umeme ya Oktoba"><div class="mu" style="margin-top:8px">Tarehe na muda</div><input id="xd" type="datetime-local" value="'+dv+'"></div><button class="bt" onclick="saveEx()">💾 Hifadhi</button>'+(x?'<button class="bt" style="background:#e91e63" onclick="delEx()"><i class="ti"></i> Futa</button>':'')+'</div>'}
 function matS(){var a=st(ef),b=st(et)+864e5,m={};
   S.svc.forEach(function(t){(t.h||[]).forEach(function(x){if(x.t>=a&&x.t<b&&(x.r==='Mauzo'||x.r==='Matumizi'||x.r==='Imefutwa')){var o=m[t.id]||(m[t.id]={n:t.n,e:ic(t.n),q:0,v:0});o.q+=-x.d;o.v+=x.v||0}})});
@@ -4641,6 +4648,29 @@ function licUI(canClose,note){var e=document.getElementById('lic');
   +(LIC.admin?'<div style="'+bx+'"><b>3. Muda unawashwa na msimamizi</b><div style="font-size:13px;opacity:.9;margin-top:4px">Baada ya kulipa na kutuma ID, msimamizi ataongeza muda kwenye akaunti yako. '+(S.owner&&S.owner.uid?'Bonyeza Sasisha kuona muda mpya.':'Ingia kwa barua pepe ili leseni iunganishwe na akaunti yako.')+'</div><button onclick="licRef()" style="width:100%;margin-top:8px;background:#f2a31b;color:#3a2500;border:0;border-radius:12px;padding:13px;font-weight:900;font-size:16px">Sasisha</button></div>'+(licIsAdm()?'<button onclick="licAdm()" style="width:100%;margin-top:12px;background:#fff;color:#0b3d24;border:0;border-radius:12px;padding:12px;font-weight:900">🛠 Msimamizi wa Leseni</button>':''):'<div style="'+bx+'"><b>3. Weka namba ya leseni</b><div style="font-size:13px;opacity:.85;margin-top:2px">Muda mpya unaongezwa juu ya siku zilizobaki.</div><input id="lcin" oninput="licFmt(this)" placeholder="XXXX-XXXX-XXXX" autocomplete="off" style="width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:12px;border:0;font-size:18px;text-align:center;letter-spacing:2px;color:#0b3d24"><div id="lcerr" style="color:#ffd0d0;min-height:18px;margin-top:6px;font-size:13px"></div><button onclick="licGo()" style="width:100%;margin-top:6px;background:#f2a31b;color:#3a2500;border:0;border-radius:12px;padding:13px;font-weight:900;font-size:16px">Washa Leseni</button></div>')
   +(canClose&&!ex?'<button onclick="licClose()" style="width:100%;margin-top:14px;background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:11px;font-weight:700">Funga</button>':'')+'</div>';
   e.style.display='block';e.scrollTop=0}
+var exPre='',exPreT=0,_exH=[];
+function exDay(k){return ymd(new Date(bNow().getTime()-k*864e5))}
+function exHab(){try{
+  var X=(S.exp||[]).filter(function(x){return x.cat&&!x.cmid&&x.cat!=='Mishahara'&&x.cat!=='Kamisheni'&&x.t});
+  if(X.length<7)return [];
+  var M={};X.forEach(function(x){var d=ymd(new Date(x.t-bOff()));(M[x.cat]=M[x.cat]||{})[d]=1});
+  var sk=(S.cfg&&S.cfg.exSk)||{},chk=[[1,'jana']];if(new Date().getHours()>=18)chk.unshift([0,'leo']);
+  var out=[];
+  Object.keys(M).forEach(function(c){
+    for(var i=chk.length-1;i>=0;i--){var k=chk[i][0],D=exDay(k);
+      if(M[c][D]||sk[c+'|'+D])continue;
+      var n=0;for(var j=1;j<=10;j++){if(M[c][exDay(k+j)])n++}
+      if(n>=7){out.push({cat:c,day:D,lbl:chk[i][1],n:n});break}}});
+  return out.slice(0,3)}catch(e){return []}}
+function exHabCard(){var L=exHab();_exH=L;if(!L.length)return '';
+  return L.map(function(h,i){var ic=(EC[h.cat]||EC.Zingine)[0];
+    return '<div class="cd" style="background:#fff3d6;color:#6b4a00;border:1px solid #f2d48a"><b>🤔 '+ic+' Matumizi ya '+E(h.cat)+' hayajawekwa</b><div class="mu" style="color:#6b4a00;margin:4px 0 8px">Umeweka '+E(h.cat)+' siku '+h.n+' kati ya 10 zilizopita, lakini '+h.lbl+' hujaweka. Vipi, hukutumia?</div><div style="display:flex;gap:8px"><button class="bt" style="margin:0" onclick="exAsk('+i+')">➕ Weka sasa</button><button class="bt" style="margin:0;background:#fff;color:#6b4a00;border:2px solid #d9b25a" onclick="exSkip('+i+')">Sikutumia</button></div></div>'}).join('')}
+function exAsk(i){var h=_exH[i];if(!h)return;exPre=h.cat;if(h.lbl==='jana'){var d=new Date(Date.now()-864e5);d.setHours(12,0,0,0);exPreT=d.getTime()}else exPreT=0;exid=null;stt='mat';go('exf')}
+function exSkip(i){var h=_exH[i];if(!h)return;S.cfg.exSk=S.cfg.exSk||{};S.cfg.exSk[h.cat+'|'+h.day]=1;var cut=exDay(20);Object.keys(S.cfg.exSk).forEach(function(k){if(k.split('|')[1]<cut)delete S.cfg.exSk[k]});save();R()}
+var _matV0=matV;matV=function(){return exHabCard()+_matV0()};
+var _openEx0=openEx;openEx=function(id){exPre='';exPreT=0;return _openEx0(id)};
+var _saveEx0=saveEx;saveEx=function(){exPre='';exPreT=0;return _saveEx0()};
+
 var _R0=R;R=function(){if(lcExp()){licUI(false);return}_R0();lcBan()};
 function lcBan(){var d=lcDays();if(d>5||(v!=='home'&&v!=='more'))return;var a=document.getElementById('a');if(!a)return;a.insertAdjacentHTML('afterbegin','<div onclick="licUI(true)" style="cursor:pointer;margin:10px 14px 0;padding:10px 12px;border-radius:14px;background:#fff3cd;color:#7a4a00;font-weight:700;font-size:13px">⏳ Leseni inaisha baada ya siku '+d+'. Bonyeza kulipia.</div>')}
 setInterval(function(){if(lcExp())licUI(false)},6e4);
