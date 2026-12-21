@@ -2,6 +2,21 @@
 set -e
 PKG=android/app/src/main/java/com/olvo/pos
 G=android/app/build.gradle
+test -f debug.keystore
+grep -q "olvo-signing" $G || cat >> $G <<'GR'
+
+// olvo-signing
+android {
+    signingConfigs {
+        debug {
+            storeFile file("../../debug.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
+    }
+}
+GR
 grep -q play-services-auth $G || sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.google.android.gms:play-services-auth:21.2.0"/' $G
 grep -q OlvoDrivePlugin $PKG/MainActivity.java || sed -i 's#super.onCreate(savedInstanceState);#registerPlugin(OlvoDrivePlugin.class);\n    super.onCreate(savedInstanceState);#' $PKG/MainActivity.java
 cat > $PKG/OlvoDrivePlugin.java <<'EOF'
