@@ -328,3 +328,37 @@ public class OlvoBtPlugin extends Plugin {
   }
 }
 EOF
+
+grep -q play-services-code-scanner $G || sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.google.android.gms:play-services-code-scanner:16.1.0"/' $G
+grep -q OlvoScanPlugin $PKG/MainActivity.java || sed -i 's#super.onCreate(savedInstanceState);#registerPlugin(OlvoScanPlugin.class);\n    super.onCreate(savedInstanceState);#' $PKG/MainActivity.java
+cat > $PKG/OlvoScanPlugin.java <<'EOF'
+package com.olvo.pos;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.mlkit.vision.barcode.common.Barcode;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
+
+@CapacitorPlugin(name = "OlvoScan")
+public class OlvoScanPlugin extends Plugin {
+  @PluginMethod
+  public void scan(PluginCall call) {
+    GmsBarcodeScannerOptions o = new GmsBarcodeScannerOptions.Builder()
+      .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E,
+        Barcode.FORMAT_CODE_128, Barcode.FORMAT_CODE_39, Barcode.FORMAT_ITF, Barcode.FORMAT_QR_CODE)
+      .build();
+    GmsBarcodeScanning.getClient(getActivity(), o).startScan()
+      .addOnSuccessListener(b -> {
+        JSObject r = new JSObject();
+        r.put("code", b.getRawValue() == null ? "" : b.getRawValue());
+        call.resolve(r);
+      })
+      .addOnCanceledListener(() -> call.reject("Umeghairi"))
+      .addOnFailureListener(e -> call.reject(String.valueOf(e.getMessage())));
+  }
+}
+EOF
