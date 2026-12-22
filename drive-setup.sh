@@ -145,3 +145,79 @@ public class OlvoDrivePlugin extends Plugin {
   }
 }
 EOF
+
+M=android/app/src/main/AndroidManifest.xml
+grep -q REQUEST_INSTALL_PACKAGES $M || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />#' $M
+sed -i "s/versionCode [0-9]*/versionCode ${GITHUB_RUN_NUMBER:-1}/;s/versionName \"[^\"]*\"/versionName \"1.${GITHUB_RUN_NUMBER:-1}\"/" $G
+grep -q OlvoUpdatePlugin $PKG/MainActivity.java || sed -i 's#super.onCreate(savedInstanceState);#registerPlugin(OlvoUpdatePlugin.class);\n    super.onCreate(savedInstanceState);#' $PKG/MainActivity.java
+cat > $PKG/OlvoUpdatePlugin.java <<'EOF'
+package com.olvo.pos;
+
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
+import androidx.core.content.FileProvider;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+@CapacitorPlugin(name = "OlvoUpdate")
+public class OlvoUpdatePlugin extends Plugin {
+  @PluginMethod
+  public void version(PluginCall call) {
+    try {
+      Context c = getContext();
+      android.content.pm.PackageInfo p = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+      long v = Build.VERSION.SDK_INT >= 28 ? p.getLongVersionCode() : p.versionCode;
+      JSObject r = new JSObject();
+      r.put("code", v);
+      call.resolve(r);
+    } catch (Exception e) {
+      call.reject(e.getMessage());
+    }
+  }
+
+  @PluginMethod
+  public void install(PluginCall call) {
+    final String url = call.getString("url");
+    new Thread(() -> {
+      try {
+        Context c = getContext();
+        if (Build.VERSION.SDK_INT >= 26 && !c.getPackageManager().canRequestPackageInstalls()) {
+          Intent s = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + c.getPackageName()));
+          s.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+          c.startActivity(s);
+          call.reject("Ruhusa ya kusakinisha: washa kisha jaribu tena");
+          return;
+        }
+        File f = new File(c.getCacheDir(), "update.apk");
+        HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
+        h.setConnectTimeout(20000);
+        h.setReadTimeout(120000);
+        try (InputStream in = h.getInputStream(); FileOutputStream out = new FileOutputStream(f)) {
+          byte[] b = new byte[16384];
+          int n;
+          while ((n = in.read(b)) > 0) out.write(b, 0, n);
+        }
+        Uri u = FileProvider.getUriForFile(c, c.getPackageName() + ".fileprovider", f);
+        Intent i = new Intent(Intent.ACTION_VIEW);
+        i.setDataAndType(u, "application/vnd.android.package-archive");
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        c.startActivity(i);
+        call.resolve();
+      } catch (Exception e) {
+        call.reject("Kupakua kumeshindwa: " + e.getMessage());
+      }
+    }).start();
+  }
+}
+EOF
