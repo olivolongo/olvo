@@ -221,3 +221,110 @@ public class OlvoUpdatePlugin extends Plugin {
   }
 }
 EOF
+
+grep -q "BLUETOOTH_CONNECT" $M || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />#' $M
+grep -q OlvoBtPlugin $PKG/MainActivity.java || sed -i 's#super.onCreate(savedInstanceState);#registerPlugin(OlvoBtPlugin.class);\n    super.onCreate(savedInstanceState);#' $PKG/MainActivity.java
+cat > $PKG/OlvoBtPlugin.java <<'EOF'
+package com.olvo.pos;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothSocket;
+import android.os.Build;
+import android.util.Base64;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+import java.io.OutputStream;
+import java.util.UUID;
+
+@SuppressLint("MissingPermission")
+@CapacitorPlugin(name = "OlvoBt", permissions = {@Permission(alias = "bt", strings = {Manifest.permission.BLUETOOTH_CONNECT})})
+public class OlvoBtPlugin extends Plugin {
+  private static final UUID SPP = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
+
+  private boolean needPerm() {
+    return Build.VERSION.SDK_INT >= 31 && getPermissionState("bt") != PermissionState.GRANTED;
+  }
+
+  @PluginMethod
+  public void list(PluginCall call) {
+    if (needPerm()) { requestPermissionForAlias("bt", call, "permList"); return; }
+    doList(call);
+  }
+
+  @PluginMethod
+  public void print(PluginCall call) {
+    if (needPerm()) { requestPermissionForAlias("bt", call, "permPrint"); return; }
+    doPrint(call);
+  }
+
+  @PermissionCallback
+  private void permList(PluginCall call) {
+    if (needPerm()) call.reject("Ruhusa ya Bluetooth imekataliwa"); else doList(call);
+  }
+
+  @PermissionCallback
+  private void permPrint(PluginCall call) {
+    if (needPerm()) call.reject("Ruhusa ya Bluetooth imekataliwa"); else doPrint(call);
+  }
+
+  private void doList(PluginCall call) {
+    BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
+    if (a == null || !a.isEnabled()) { call.reject("Washa Bluetooth kwanza"); return; }
+    JSArray arr = new JSArray();
+    for (BluetoothDevice d : a.getBondedDevices()) {
+      JSObject o = new JSObject();
+      o.put("n", d.getName() == null ? "" : d.getName());
+      o.put("mac", d.getAddress());
+      arr.put(o);
+    }
+    JSObject r = new JSObject();
+    r.put("devices", arr);
+    call.resolve(r);
+  }
+
+  private void doPrint(PluginCall call) {
+    final String mac = call.getString("mac");
+    final String data = call.getString("data");
+    new Thread(() -> {
+      BluetoothSocket s = null;
+      try {
+        BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
+        if (a == null || !a.isEnabled()) throw new Exception("Washa Bluetooth kwanza");
+        a.cancelDiscovery();
+        BluetoothDevice d = a.getRemoteDevice(mac);
+        try {
+          s = d.createRfcommSocketToServiceRecord(SPP);
+          s.connect();
+        } catch (Exception e1) {
+          try { if (s != null) s.close(); } catch (Exception ignore) {}
+          s = d.createInsecureRfcommSocketToServiceRecord(SPP);
+          s.connect();
+        }
+        byte[] b = Base64.decode(data, Base64.DEFAULT);
+        OutputStream o = s.getOutputStream();
+        for (int i = 0; i < b.length; i += 512) {
+          o.write(b, i, Math.min(512, b.length - i));
+          o.flush();
+          Thread.sleep(40);
+        }
+        Thread.sleep(500);
+        call.resolve();
+      } catch (Exception e) {
+        call.reject("Printer: " + e.getMessage());
+      } finally {
+        try { if (s != null) s.close(); } catch (Exception ignore) {}
+      }
+    }).start();
+  }
+}
+EOF
