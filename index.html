@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="utf-8">
-<script>/*OLVO-UPDATE*/var OLVO_VER=2026122507,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
+<script>/*OLVO-UPDATE*/var OLVO_VER=2026122508,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Olvo POS</title>
 <meta name="claude:search" content="Olvo POS is a point-of-sale app in Swahili for salons and barbershops. Record sales, debts, expenses, stock and staff, and view reports with charts. Green mobile-first design, similar to a small-business till or POS app.">
@@ -2890,7 +2890,7 @@ async function fbSave(auto){if(fbBusy||!FB.uid)return;fbBusy=true;if(!auto){fbMs
   fbBusy=false;if(!auto||v==='bk'||v==='sales')R();else FBU()}
 /* huongeza tu mauzo ya siku 3 za karibuni yaliyo Firebase lakini hayapo hapa */
 async function fbPull(){try{if(!FB.uid||!FBon()||navigator.onLine===false||!can('owner'))return;var H={Authorization:'Bearer '+await fbTok()},b=fbBase()+fbP(),m=await fbFetch(b+'meta',{headers:H}),ct=String(m.fields.t.integerValue);
-  if(localStorage.getItem('olvo_pulled')===ct)return;var n=Number(m.fields.n.integerValue),p=[];for(var i=0;i<n;i++){var c=await fbFetch(b+i,{headers:H});p.push(c.fields.d.stringValue)}
+  if(localStorage.getItem('olvo_pulled')===ct)return;if(Number(ct)<=(FB.last||0)+3000)return;var n=Number(m.fields.n.integerValue),p=[];for(var i=0;i<n;i++){var c=await fbFetch(b+i,{headers:H});p.push(c.fields.d.stringValue)}
   var o=tryJ(p.join(''));if(!o||!o.data)return;var k=function(x){return x.id+'|'+x.t},h={};(S.sales||[]).concat(S.xf||[]).forEach(function(x){h[k(x)]=1});
   var N=(o.data.sales||[]).filter(function(x){return x.t>Date.now()-864e5*3&&!h[k(x)]});localStorage.setItem('olvo_pulled',ct);
   if(!N.length)return;prevSave();S.sales=rKeep(N,S.sales,0);N.forEach(function(x){if(x.id>S.seq&&x.id<1e9)S.seq=x.id});save();if(v==='home')R()}catch(e){}}
