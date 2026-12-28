@@ -243,3 +243,4 @@ mkdir -p assets
 cp logo.png assets/
 npx --yes @capacitor/assets generate --android
 bash drive-setup.sh
+bash bg-setup.sh
