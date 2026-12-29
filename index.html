@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="utf-8">
-<script>/*OLVO-UPDATE*/var OLVO_VER=2026122805,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
+<script>/*OLVO-UPDATE*/var OLVO_VER=2026122901,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Olvo POS</title>
 <meta name="claude:search" content="Olvo POS is a point-of-sale app in Swahili for salons and barbershops. Record sales, debts, expenses, stock and staff, and view reports with charts. Green mobile-first design, similar to a small-business till or POS app.">
@@ -2369,7 +2369,11 @@ function beginCam(fb,loop){
     bcGet().then(function(d){if(!cs||ci)return;sm2('Elekeza kamera kwenye barcode.');ci=setInterval(function(){if(!ci)return;d.detect(vd).then(function(r){if(r.length&&ci)found(r[0].rawValue)}).catch(function(){})},400)}).catch(function(){sm2('Kisomaji cha barcode hakikupakia (hakuna mtandao?). Tumia "Chagua Picha" au andika namba.')})
   }).catch(function(e){sm2('Kamera imeshindwa ('+String(e&&e.name||e)+(e&&e.message?': '+String(e.message).slice(0,60):'')+'). Tumia "Chagua Picha" au andika namba.')})}
 function newWithCode(){var c=cr.code;openS();sf.code=c;R()}
-function found(c){if(Date.now()-fLast<1500)return;fLast=Date.now();stopCam();cr={code:c,item:S.svc.filter(function(x){return x.code&&x.code===c})[0]};if(!cr.item&&scf==='form'){fd=fd||{};fd.code=c;cr=null;go('svc');try{ctToast('✅ Barcode imewekwa: '+c)}catch(e){}return}if(!cr.item&&scf==='sform'){sf.code=c;cr=null;go('svf');try{ctToast('✅ Barcode imewekwa: '+c)}catch(e){}return}if(scf==='sell'&&cr.item){var it=cr.item;cr=null;var ok=addS(it.id);go('sell');if(ok)try{ctToast('🛒 '+it.n+' imewekwa kikapuni')}catch(e){}return}R()}
+function found(c){if(Date.now()-fLast<1500)return;fLast=Date.now();stopCam();if(rsQr(c))return;cr={code:c,item:S.svc.filter(function(x){return x.code&&x.code===c})[0]};if(!cr.item&&scf==='form'){fd=fd||{};fd.code=c;cr=null;go('svc');try{ctToast('✅ Barcode imewekwa: '+c)}catch(e){}return}if(!cr.item&&scf==='sform'){sf.code=c;cr=null;go('svf');try{ctToast('✅ Barcode imewekwa: '+c)}catch(e){}return}if(scf==='sell'&&cr.item){var it=cr.item;cr=null;var ok=addS(it.id);go('sell');if(ok)try{ctToast('🛒 '+it.n+' imewekwa kikapuni')}catch(e){}return}R()}
+/* QR ya risiti: inafungua mauzo yake */
+function rsQr(c){var m=String(c).match(/Risiti (#(?:\d+-)?\d+)/);if(!m)return false;var s=S.sales.filter(function(x){return No(x).split(' ')[0]===m[1]})[0];cr=null;
+  if(!s){alert('Risiti '+m[1]+' haipo kwenye simu hii.');go('sell');return true}
+  vr(s.id);if(s.void)alert('⚠️ Mauzo haya yalifutwa.');return true}
 function manual(){var c=prompt('Andika namba ya barcode:');if(c&&c.trim())found(c.trim())}
 function fromImg(el){var f=el.files&&el.files[0];if(!f)return;if(!window.createImageBitmap){sm2('Kivinjari hiki hakisomi picha. Andika namba.');return}
   sm2('Inasoma picha...');bcGet().then(function(d){return createImageBitmap(f).then(function(b){return d.detect(b)})}).then(function(r){if(r.length)found(r[0].rawValue);else sm2('Hakuna barcode kwenye picha. Jaribu tena.')}).catch(function(){sm2('Imeshindwa kusoma picha.')})}
