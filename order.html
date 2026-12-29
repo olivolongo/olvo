@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Weka Oda</title>
+<style>body{font-family:sans-serif;background:#eef2ee;color:#1f2d22;margin:0;padding:16px;max-width:480px;margin:auto}.c{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}input,button{width:100%;box-sizing:border-box;font-size:16px;padding:12px;border-radius:12px;border:1px solid #cbd5cc;margin-top:8px}label.s{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}label.s input{width:22px;margin:0 8px 0 0;vertical-align:middle}button{background:#2d7a46;color:#fff;font-weight:700;border:0}h2{margin:4px 0;color:#1e5631}</style></head><body>
+<div class="c"><h2 id="nm">Inapakia…</h2><div id="ph"></div></div>
+<div id="f" hidden><div class="c" id="sv"></div><div class="c">
+<input id="n" placeholder="Jina lako" maxlength="50"><input id="t" type="tel" placeholder="Namba ya simu" maxlength="15">
+<input id="w" type="datetime-local"><input id="m" placeholder="Maelezo (si lazima)" maxlength="150">
+<button id="b">Tuma Oda</button></div></div>
+<script>
+var q=new URLSearchParams(location.hash.slice(1)),P=q.get('p'),K=q.get('k'),U=q.get('u'),$=function(i){return document.getElementById(i)};
+var base='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(P)+'/databases/(default)/documents/';
+var svc=[];
+fetch(base+'olvoshop/'+encodeURIComponent(U)+'?key='+encodeURIComponent(K)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  var d=JSON.parse(j.fields.d.stringValue);svc=d.svc;$('nm').textContent=d.name;$('ph').textContent=d.phone||'';
+  svc.forEach(function(s,i){var l=document.createElement('label');l.className='s';var a=document.createElement('span'),c=document.createElement('input'),b=document.createElement('b');c.type='checkbox';c.value=i;a.appendChild(c);a.appendChild(document.createTextNode(s.n));b.textContent=Number(s.p).toLocaleString('en-US');l.appendChild(a);l.appendChild(b);$('sv').appendChild(l)});
+  $('f').hidden=false}).catch(function(){$('nm').textContent='Link haifanyi kazi. Wasiliana na saluni.'});
+$('b').onclick=function(){
+  var it=[].slice.call(document.querySelectorAll('#sv input:checked')).map(function(c){return svc[c.value].n}),n=$('n').value.trim(),t=$('t').value.replace(/[^0-9+]/g,'');
+  if(!it.length||!n||t.length<9){alert('Chagua huduma, andika jina na namba sahihi ya simu.');return}
+  var b=this;b.disabled=true;b.textContent='Inatuma…';
+  var d=JSON.stringify({n:n,t:t,w:$('w').value,m:$('m').value.trim(),it:it.slice(0,10)});
+  fetch(base+'olvooda?key='+encodeURIComponent(K),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{ou:{stringValue:U},d:{stringValue:d}}})})
+  .then(function(r){if(!r.ok)throw 0;$('f').hidden=true;$('nm').textContent='✅ Oda imetumwa';$('ph').textContent='Subiri uthibitisho kutoka saluni.'})
+  .catch(function(){b.disabled=false;b.textContent='Tuma Oda';alert('Haikutumwa. Angalia mtandao, ujaribu tena.')})};
+</script></body></html>
