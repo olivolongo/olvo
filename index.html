@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="utf-8">
-<script>/*OLVO-UPDATE*/var OLVO_VER=2026122909,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
+<script>/*OLVO-UPDATE*/var OLVO_VER=2026122910,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Olvo POS</title>
 <meta name="claude:search" content="Olvo POS is a point-of-sale app in Swahili for salons and barbershops. Record sales, debts, expenses, stock and staff, and view reports with charts. Green mobile-first design, similar to a small-business till or POS app.">
@@ -4629,7 +4629,7 @@ async function oaLink(){try{if(!FB.uid||!FBon()){msgBox('Ingia kwanza Firebase (
   oaShow(u)}
   catch(e){msgBox('Link haikutengenezwa: '+E(e.message)+'. Hakikisha umeweka sheria mpya za Firestore.')}}
 function oaShow(u){var o=document.getElementById('oaov');if(o)o.remove();o=document.createElement('div');o.id='oaov';o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
-  o.innerHTML='<div class="cd" style="width:100%;max-width:420px;background:#fff;color:#1f2d22"><b>Link ya oda</b><textarea readonly style="width:100%;box-sizing:border-box;height:90px;margin:8px 0">'+E(u)+'</textarea><button class="bt">📋 Nakili</button><button class="bt">💬 Tuma WhatsApp</button><button class="bt o">Funga</button></div>';
+  o.innerHTML='<div class="cd" style="width:100%;max-width:420px;background:#fff;color:#1f2d22"><b style="display:block;text-align:center;font-size:18px">📷 Scan uweke oda</b><div style="display:flex;justify-content:center;margin:8px 0">'+qrSvg(u,220)+'</div><textarea readonly style="width:100%;box-sizing:border-box;height:56px;margin:4px 0">'+E(u)+'</textarea><button class="bt">📋 Nakili</button><button class="bt">💬 Tuma WhatsApp</button><button class="bt o">Funga</button></div>';
   document.body.appendChild(o);var t=o.querySelector('textarea'),b=o.querySelectorAll('button');
   b[0].onclick=function(){var btn=this,ok=function(){btn.textContent='✅ Imenakiliwa'},old=function(){t.select();if(document.execCommand('copy'))ok()};if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,old);else old()};
   b[1].onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent('Weka oda hapa: '+u))};b[2].onclick=function(){o.remove()}}
