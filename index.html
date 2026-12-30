@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="utf-8">
-<script>/*OLVO-UPDATE*/var OLVO_VER=2026122907,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
+<script>/*OLVO-UPDATE*/var OLVO_VER=2026122908,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Olvo POS</title>
 <meta name="claude:search" content="Olvo POS is a point-of-sale app in Swahili for salons and barbershops. Record sales, debts, expenses, stock and staff, and view reports with charts. Green mobile-first design, similar to a small-business till or POS app.">
@@ -4625,7 +4625,7 @@ async function oaLink(){try{if(!FB.uid||!FBon()){msgBox('Ingia kwanza Firebase (
   if(b.slice(-1)!=='/')b+='/';
   var d=JSON.stringify({name:S.name,phone:S.cfg.phone||'',svc:S.svc.filter(function(x){return x.n&&x.p>0}).map(function(x){return{n:x.n,p:x.p}})});
   await fbFetch(oaDocs()+'/olvoshop/'+FB.uid,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await fbTok()},body:JSON.stringify({fields:{d:{stringValue:d}}})});
-  S.cfg.odaBase=b;save();var u=b+'order.html#p='+encodeURIComponent(FB.pid)+'&k='+encodeURIComponent(FB.key)+'&u='+FB.uid;
+  S.cfg.odaBase=b;save();var u=b+'order.html#'+(FB.pid==='olvo-pos'&&FB.key==='AIzaSyATb6VE3lOeVY-JhoxHPJ-R16m9RCoalOU'?FB.uid:'p='+encodeURIComponent(FB.pid)+'&k='+encodeURIComponent(FB.key)+'&u='+FB.uid);
   if(navigator.share)navigator.share({text:'Weka oda hapa: '+u}).catch(function(){prompt('Nakili link hii:',u)});else prompt('Nakili link hii:',u)}
   catch(e){msgBox('Link haikutengenezwa: '+E(e.message)+'. Hakikisha umeweka sheria mpya za Firestore.')}}
 async function oaPull(){try{if(!FB.uid||!FBon()||!S.cfg.odaBase||navigator.onLine===false||!can('owner'))return;

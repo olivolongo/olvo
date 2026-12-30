@@ -6,7 +6,7 @@
 <input id="w" type="datetime-local"><input id="m" placeholder="Maelezo (si lazima)" maxlength="150">
 <button id="b">Tuma Oda</button></div></div>
 <script>
-var q=new URLSearchParams(location.hash.slice(1)),P=q.get('p'),K=q.get('k'),U=q.get('u'),$=function(i){return document.getElementById(i)};
+var h=location.hash.slice(1),q=new URLSearchParams(h),P=q.get('p')||'olvo-pos',K=q.get('k')||'AIzaSyATb6VE3lOeVY-JhoxHPJ-R16m9RCoalOU',U=q.get('u')||h,$=function(i){return document.getElementById(i)};
 var base='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(P)+'/databases/(default)/documents/';
 var svc=[];
 fetch(base+'olvoshop/'+encodeURIComponent(U)+'?key='+encodeURIComponent(K)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
