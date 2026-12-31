@@ -8,6 +8,7 @@
 <script>
 var h=location.hash.slice(1),q=new URLSearchParams(h),P=q.get('p')||'olvo-pos',K=q.get('k')||'AIzaSyATb6VE3lOeVY-JhoxHPJ-R16m9RCoalOU',U=q.get('u')||h,$=function(i){return document.getElementById(i)};
 var base='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(P)+'/databases/(default)/documents/';
+function phH(u,p){var d=String(p||'').replace(/\D/g,'').slice(-9);if(d.length<9)return '';var s=u+'|'+d,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
 var svc=[],qty={},rows=[];
 fetch(base+'olvoshop/'+encodeURIComponent(U)+'?key='+encodeURIComponent(K)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
   var d=JSON.parse(j.fields.d.stringValue);svc=d.svc;$('nm').textContent=d.name;$('ph').textContent=d.phone||'';
@@ -23,8 +24,10 @@ $('b').onclick=function(){
   var it=Object.keys(qty).map(function(i){return svc[i].n+(qty[i]>1?' ×'+qty[i]:'')}),n=$('n').value.trim(),t=$('t').value.replace(/[^0-9+]/g,'');
   if(!it.length||!n||t.length<9){alert('Chagua huduma, andika jina na namba sahihi ya simu.');return}
   var b=this;b.disabled=true;b.textContent='Inatuma…';
-  var d=JSON.stringify({n:n,t:t,w:$('w').value,m:$('m').value.trim(),it:it.slice(0,10)});
-  fetch(base+'olvooda?key='+encodeURIComponent(K),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{ou:{stringValue:U},d:{stringValue:d}}})})
+  fetch(base+'olvoshop/'+encodeURIComponent(U)+'?key='+encodeURIComponent(K),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  if((JSON.parse(j.fields.d.stringValue).blk||[]).indexOf(phH(U,t))>=0){b.disabled=false;b.textContent='Tuma Oda';alert('Una deni ambalo halijalipwa. Tafadhali lipa kwanza ndipo uweke oda.');return}
+    var d=JSON.stringify({n:n,t:t,w:$('w').value,m:$('m').value.trim(),it:it.slice(0,10)});
+  return fetch(base+'olvooda?key='+encodeURIComponent(K),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{ou:{stringValue:U},d:{stringValue:d}}})})
   .then(function(r){if(!r.ok)throw 0;$('f').hidden=true;$('nm').textContent='✅ Oda imetumwa';$('ph').textContent='Subiri uthibitisho kutoka saluni.'})
-  .catch(function(){b.disabled=false;b.textContent='Tuma Oda';alert('Haikutumwa. Angalia mtandao, ujaribu tena.')})};
+  .then(function(){})}).catch(function(){b.disabled=false;b.textContent='Tuma Oda';alert('Haikutumwa. Angalia mtandao, ujaribu tena.')})};
 </script></body></html>
