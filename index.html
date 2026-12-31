@@ -4621,10 +4621,11 @@ function ordRefresh(){var e=document.getElementById('ol');if(e)e.innerHTML=ordLi
 var oaL=[],oaM='';
 function oaDocs(){return 'https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(FB.pid)+'/databases/(default)/documents'}
 function phH(u,p){var d=String(p||'').replace(/\D/g,'').slice(-9);if(d.length<9)return '';var s=u+'|'+d,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
-function oaData(){return JSON.stringify({name:S.name,phone:S.cfg.phone||'',svc:S.svc.filter(function(x){return x.n&&x.p>0}).map(function(x){return{n:x.n,p:x.p}}),blk:debtors().map(function(x){return phH(FB.uid,x.phone)}).filter(Boolean)})}
-var oaLast='';
-async function oaPub(){var d=oaData();await fbFetch(oaDocs()+'/olvoshop/'+FB.uid,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await fbTok()},body:JSON.stringify({fields:{d:{stringValue:d}}})});oaLast=d}
-async function oaSync(){try{if(!FB.uid||!FBon()||!S.cfg.odaBase||navigator.onLine===false||!can('owner'))return;if(oaData()!==oaLast)await oaPub()}catch(e){}}
+function oaData(){return JSON.stringify({name:S.name,phone:S.cfg.phone||'',svc:S.svc.filter(function(x){return x.n&&x.p>0}).map(function(x){return{n:x.n,p:x.p,i:(x.img&&oaTh[x.img])||''}}),blk:debtors().map(function(x){return phH(FB.uid,x.phone)}).filter(Boolean)})}
+var oaLast='',oaTh={};
+function oaThumbs(){return Promise.all(S.svc.filter(function(x){return x.img&&oaTh[x.img]===undefined}).map(function(x){var src=x.img;return new Promise(function(ok){var im=new Image();im.onload=function(){try{var n=96,c=document.createElement('canvas'),m=Math.min(im.width,im.height);c.width=c.height=n;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,n,n);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);oaTh[src]=c.toDataURL('image/jpeg',0.7)}catch(e){oaTh[src]=''}ok()};im.onerror=function(){oaTh[src]='';ok()};im.src=src})}))}
+async function oaPub(){await oaThumbs();var d=oaData();await fbFetch(oaDocs()+'/olvoshop/'+FB.uid,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await fbTok()},body:JSON.stringify({fields:{d:{stringValue:d}}})});oaLast=d}
+async function oaSync(){try{if(!FB.uid||!FBon()||!S.cfg.odaBase||navigator.onLine===false||!can('owner'))return;await oaThumbs();if(oaData()!==oaLast)await oaPub()}catch(e){}}
 setInterval(oaSync,20000);
 async function oaLink(){try{if(!FB.uid||!FBon()){msgBox('Ingia kwanza Firebase (Hifadhi Nakala → 🔥 Firebase).');return}
   var b=S.cfg.odaBase||(location.protocol==='https:'&&location.hostname!=='localhost'?location.href.split('#')[0].replace(/[^\/]*$/,''):'');
