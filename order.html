@@ -25,9 +25,11 @@ $('b').onclick=function(){
   if(!it.length||!n||t.length<9){alert('Chagua huduma, andika jina na namba sahihi ya simu.');return}
   var b=this;if($('deni'))$('deni').hidden=true;b.disabled=true;b.textContent='Inatuma…';
   fetch(base+'olvoshop/'+encodeURIComponent(U)+'?key='+encodeURIComponent(K),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  var sh=JSON.parse(j.fields.d.stringValue),h=phH(U,t),lk='oda:'+U+':'+h,last=0;try{last=Date.parse(localStorage.getItem(lk))||0}catch(e){}
+  if((sh.po||[]).indexOf(h)>=0||(last&&last>Date.parse(j.updateTime)&&Date.now()-last<864e5)){b.disabled=false;b.textContent='Tuma Oda';var z=$('deni');if(!z){z=document.createElement('div');z.id='deni';z.style.cssText='margin:10px 0;padding:14px;border:2px solid #f57c00;border-radius:12px;background:#fff3e0;color:#e65100;font-weight:800;text-align:center';b.parentNode.insertBefore(z,b)}z.textContent='⚠️ Tayari una oda. Subiri ihudumiwe, au wasiliana na saluni'+(sh.phone?' '+sh.phone:'')+'.';z.hidden=false;z.scrollIntoView({block:'center'});return}
   if((JSON.parse(j.fields.d.stringValue).blk||[]).indexOf(phH(U,t))>=0){b.disabled=false;b.textContent='Tuma Oda';var w=$('deni');if(!w){w=document.createElement('div');w.id='deni';w.style.cssText='margin:10px 0;padding:14px;border:2px solid #f57c00;border-radius:12px;background:#fff3e0;color:#e65100;font-weight:800;text-align:center';b.parentNode.insertBefore(w,b)}w.textContent='⚠️ Una deni ambalo halijalipwa. Tafadhali lipa kwanza ndipo uweke oda.';w.hidden=false;w.scrollIntoView({block:'center'});return}
     var d=JSON.stringify({n:n,t:t,w:$('w').value,m:$('m').value.trim(),it:it.slice(0,10)});
   return fetch(base+'olvooda?key='+encodeURIComponent(K),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{ou:{stringValue:U},d:{stringValue:d}}})})
-  .then(function(r){if(!r.ok)throw 0;$('f').hidden=true;$('nm').textContent='✅ Oda imetumwa';$('ph').textContent='Subiri uthibitisho kutoka saluni.'})
+  .then(function(r){if(!r.ok)throw 0;r.clone().json().then(function(x){try{localStorage.setItem(lk,x.createTime)}catch(e){}}).catch(function(){});$('f').hidden=true;$('nm').textContent='✅ Oda imetumwa';$('ph').textContent='Subiri uthibitisho kutoka saluni.'})
   .then(function(){})}).catch(function(){b.disabled=false;b.textContent='Tuma Oda';alert('Haikutumwa. Angalia mtandao, ujaribu tena.')})};
 </script></body></html>

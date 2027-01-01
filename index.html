@@ -4621,11 +4621,11 @@ function ordRefresh(){var e=document.getElementById('ol');if(e)e.innerHTML=ordLi
 var oaL=[],oaM='';
 function oaDocs(){return 'https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(FB.pid)+'/databases/(default)/documents'}
 function phH(u,p){var d=String(p||'').replace(/\D/g,'').slice(-9);if(d.length<9)return '';var s=u+'|'+d,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
-function oaData(){return JSON.stringify({name:S.name,phone:S.cfg.phone||'',svc:S.svc.filter(function(x){return x.n&&x.p>0}).map(function(x){return{n:x.n,p:x.p,i:(x.img&&oaTh[x.img])||'',e:ic(x.n)}}),blk:debtors().map(function(x){return phH(FB.uid,x.phone)}).filter(Boolean)})}
-var oaLast='',oaTh={};
+function oaData(){return JSON.stringify({name:S.name,phone:S.cfg.phone||'',svc:S.svc.filter(function(x){return x.n&&x.p>0}).map(function(x){return{n:x.n,p:x.p,i:(x.img&&oaTh[x.img])||'',e:ic(x.n)}}),blk:debtors().map(function(x){return phH(FB.uid,x.phone)}).filter(Boolean),po:oaL.map(function(x){return phH(FB.uid,x.t)}).filter(Boolean).sort()})}
+var oaLast='',oaTh={},oaGot=false;
 function oaThumbs(){return Promise.all(S.svc.filter(function(x){return x.img&&oaTh[x.img]===undefined}).map(function(x){var src=x.img;return new Promise(function(ok){var im=new Image();im.onload=function(){try{var n=96,c=document.createElement('canvas'),m=Math.min(im.width,im.height);c.width=c.height=n;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,n,n);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);oaTh[src]=c.toDataURL('image/jpeg',0.7)}catch(e){oaTh[src]=''}ok()};im.onerror=function(){oaTh[src]='';ok()};im.src=src})}))}
 async function oaPub(){await oaThumbs();var d=oaData();await fbFetch(oaDocs()+'/olvoshop/'+FB.uid,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await fbTok()},body:JSON.stringify({fields:{d:{stringValue:d}}})});oaLast=d}
-async function oaSync(){try{if(!FB.uid||!FBon()||!S.cfg.odaBase||navigator.onLine===false||!can('owner'))return;await oaThumbs();if(oaData()!==oaLast)await oaPub()}catch(e){}}
+async function oaSync(){try{if(!oaGot||!FB.uid||!FBon()||!S.cfg.odaBase||navigator.onLine===false||!can('owner'))return;await oaThumbs();if(oaData()!==oaLast)await oaPub()}catch(e){}}
 setInterval(oaSync,20000);
 async function oaLink(){try{if(!FB.uid||!FBon()){msgBox('Ingia kwanza Firebase (Hifadhi Nakala → 🔥 Firebase).');return}
   var b=S.cfg.odaBase||(location.protocol==='https:'&&location.hostname!=='localhost'?location.href.split('#')[0].replace(/[^\/]*$/,''):'');
@@ -4649,12 +4649,12 @@ function oaShow(u){var o=document.getElementById('oaov');if(o)o.remove();o=docum
 async function oaPull(){try{if(!FB.uid||!FBon()||!S.cfg.odaBase||navigator.onLine===false||!can('owner'))return;
   var r=await fbFetch(oaDocs()+':runQuery',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await fbTok()},body:JSON.stringify({structuredQuery:{from:[{collectionId:'olvooda'}],where:{fieldFilter:{field:{fieldPath:'ou'},op:'EQUAL',value:{stringValue:FB.uid}}},limit:30}})});
   var L=[];(r||[]).forEach(function(x){var c=x.document;if(!c)return;var o=tryJ(c.fields.d.stringValue);if(o&&Array.isArray(o.it)){o.id=c.name.split('/').pop();L.push(o)}});
-  var seen=tryJ(localStorage.getItem('olvo_oaseen')||'[]')||[],nw=L.filter(function(o){return seen.indexOf(o.id)<0}),ch=nw.length||L.length!==oaL.length;oaL=L;oaM='';
+  var seen=tryJ(localStorage.getItem('olvo_oaseen')||'[]')||[],nw=L.filter(function(o){return seen.indexOf(o.id)<0}),ch=nw.length||L.length!==oaL.length;oaL=L;oaM='';oaGot=true;oaSync();
   localStorage.setItem('olvo_oaseen',JSON.stringify(L.map(function(o){return o.id})));
   if(nw.length)osNotify('🛎 Oda mpya',nw.length+' kutoka kwa wateja');if(ch&&v==='ord')R()}catch(e){oaM=String(e.message||e)}}
 setTimeout(oaPull,8000);setInterval(function(){if(!document.hidden)oaPull()},60000);
 function oaWa(i){var o=oaL[i];if(!o)return;var p=String(o.t).replace(/\D/g,'');if(p.charAt(0)==='0')p='255'+p.slice(1);window.open('https://wa.me/'+p+'?text='+encodeURIComponent('Habari '+o.n+', tumepokea oda yako: '+o.it.join(', ')+(o.w?' ('+String(o.w).replace('T',' ')+')':'')+'. '+S.name))}
-async function oaDel(i){var o=oaL[i];if(!o||!confirm('Ondoa oda ya '+o.n+'?'))return;try{await fbFetch(oaDocs()+'/olvooda/'+o.id,{method:'DELETE',headers:{Authorization:'Bearer '+await fbTok()}});oaL.splice(i,1);R()}catch(e){msgBox('Haikuondolewa: '+E(e.message))}}
+async function oaDel(i){var o=oaL[i];if(!o||!confirm('Ondoa oda ya '+o.n+'?'))return;try{await fbFetch(oaDocs()+'/olvooda/'+o.id,{method:'DELETE',headers:{Authorization:'Bearer '+await fbTok()}});oaL.splice(i,1);R();oaSync()}catch(e){msgBox('Haikuondolewa: '+E(e.message))}}
 function oaDeni(t){var h=phH('',t),x=h&&debtors().filter(function(d){return phH('',d.phone)===h})[0];return x?'<div style="color:#b3261e;font-weight:800">⚠️ Ana deni '+T(x.total)+'</div>':''}
 function oaBox(){return '<button class="bt" style="margin:0 0 10px" onclick="oaLink()">🔗 Tuma link ya oda kwa wateja</button>'+(oaM?'<div class="mu">⚠️ '+E(oaM)+'</div>':'')+oaL.map(function(o,i){return '<div class="cd" style="border-left:5px solid #2d7a46"><b>🛎 '+E(String(o.n))+'</b> • '+E(String(o.t))+oaDeni(o.t)+'<div class="mu">'+E(o.it.join(', '))+(o.w?' • '+E(String(o.w).replace('T',' ')):'')+(o.m?' • '+E(String(o.m)):'')+'</div><div class="sg"><button class="bt" onclick="oaWa('+i+')">Kubali (WhatsApp)</button><button class="bt o" onclick="oaDel('+i+')">Ondoa</button></div></div>'}).join('')}
 function ordV(){return ordV0().replace('<div class="pad">',function(m){return m+oaBox()})}
