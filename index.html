@@ -4635,11 +4635,17 @@ async function oaLink(){try{if(!FB.uid||!FBon()){msgBox('Ingia kwanza Firebase (
   S.cfg.odaBase=b;save();var u=b+'order.html#'+(FB.pid==='olvo-pos'&&FB.key==='AIzaSyATb6VE3lOeVY-JhoxHPJ-R16m9RCoalOU'?FB.uid:'p='+encodeURIComponent(FB.pid)+'&k='+encodeURIComponent(FB.key)+'&u='+FB.uid);
   oaShow(u)}
   catch(e){msgBox('Link haikutengenezwa: '+E(e.message)+'. Hakikisha umeweka sheria mpya za Firestore.')}}
+function oaQrBytes(u){var b=unescape(encodeURIComponent(u)),q=null,lv=[1,0];for(var i=0;i<lv.length;i++){try{q=new QRC(0,lv[i]);q.addData(b);q.make();break}catch(e){q=null}}if(!q)return '';
+  var n=q.getModuleCount(),k=Math.max(1,Math.floor(384/(n+8))),w=n*k,off=Math.floor((384-w)/2),C=String.fromCharCode,o='\x1b@\x1ba\x01\x1bE\x01SCAN UWEKE ODA\n\x1bE\x00\n';
+  for(var y0=0;y0<w;y0+=64){var h=Math.min(64,w-y0);o+='\x1dv0\x00'+C(48,0,h,0);for(var y=y0;y<y0+h;y++)for(var x=0;x<48;x++){var v=0;for(var t=0;t<8;t++){var px=x*8+t-off;if(px>=0&&px<w&&q.isDark(Math.floor(y/k),Math.floor(px/k)))v|=128>>t}o+=C(v)}}
+  return o+'\n'+String(S.name||'').replace(/[^\x20-\x7e]/g,'')+'\n\n\n\n\x1dVB\x00'}
+async function oaPrint(u){var P=btP();if(!P){alert('Printer ya moja kwa moja inapatikana kwenye APK tu.');return}if(!S.cfg.btMac){await btPick();alert('Chagua printer, kisha bonyeza Chapisha QR tena.');return}
+  try{await P.print({mac:S.cfg.btMac,data:btoa(oaQrBytes(u))})}catch(e){alert('Imeshindwa: '+String(e&&e.message||e))}}
 function oaShow(u){var o=document.getElementById('oaov');if(o)o.remove();o=document.createElement('div');o.id='oaov';o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
-  o.innerHTML='<div class="cd" style="width:100%;max-width:420px;background:#fff;color:#1f2d22"><b style="display:block;text-align:center;font-size:18px">📷 Scan uweke oda</b><div style="display:flex;justify-content:center;margin:8px 0">'+qrSvg(u,220)+'</div><textarea readonly style="width:100%;box-sizing:border-box;height:56px;margin:4px 0">'+E(u)+'</textarea><button class="bt">📋 Nakili</button><button class="bt">💬 Tuma WhatsApp</button><button class="bt o">Funga</button></div>';
+  o.innerHTML='<div class="cd" style="width:100%;max-width:420px;background:#fff;color:#1f2d22"><b style="display:block;text-align:center;font-size:18px">📷 Scan uweke oda</b><div style="display:flex;justify-content:center;margin:8px 0">'+qrSvg(u,220)+'</div><textarea readonly style="width:100%;box-sizing:border-box;height:56px;margin:4px 0">'+E(u)+'</textarea><button class="bt">📋 Nakili</button><button class="bt">💬 Tuma WhatsApp</button><button class="bt o">Funga</button><button class="bt">🖨 Chapisha QR</button></div>';
   document.body.appendChild(o);var t=o.querySelector('textarea'),b=o.querySelectorAll('button');
   b[0].onclick=function(){var btn=this,ok=function(){btn.textContent='✅ Imenakiliwa'},old=function(){t.select();if(document.execCommand('copy'))ok()};if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,old);else old()};
-  b[1].onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent('Weka oda hapa: '+u))};b[2].onclick=function(){o.remove()}}
+  b[1].onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent('Weka oda hapa: '+u))};b[2].onclick=function(){o.remove()};b[3].onclick=function(){oaPrint(u)}}
 async function oaPull(){try{if(!FB.uid||!FBon()||!S.cfg.odaBase||navigator.onLine===false||!can('owner'))return;
   var r=await fbFetch(oaDocs()+':runQuery',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await fbTok()},body:JSON.stringify({structuredQuery:{from:[{collectionId:'olvooda'}],where:{fieldFilter:{field:{fieldPath:'ou'},op:'EQUAL',value:{stringValue:FB.uid}}},limit:30}})});
   var L=[];(r||[]).forEach(function(x){var c=x.document;if(!c)return;var o=tryJ(c.fields.d.stringValue);if(o&&Array.isArray(o.it)){o.id=c.name.split('/').pop();L.push(o)}});
