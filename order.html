@@ -10,8 +10,8 @@ var h=location.hash.slice(1),q=new URLSearchParams(h),P=q.get('p')||'olvo-pos',K
 var base='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(P)+'/databases/(default)/documents/';
 function phH(u,p){var d=String(p||'').replace(/\D/g,'').slice(-9);if(d.length<9)return '';var s=u+'|'+d,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
 var svc=[],qty={},rows=[];
-function fuatilia(id){var k='odaid:'+U,m=$('ph');function angalia(){fetch(base+'olvoshop/'+encodeURIComponent(U)+'?key='+encodeURIComponent(K),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-  if((JSON.parse(j.fields.d.stringValue).ok||[]).indexOf(id)>=0){m.textContent='✅ Oda yako imepokelewa.';m.style.cssText='color:#1b7a3a;font-weight:800;font-size:18px';try{localStorage.removeItem(k)}catch(e){}}else setTimeout(angalia,10000)}).catch(function(){setTimeout(angalia,15000)})}angalia()}
+function fuatilia(id){var k='odaid:'+U,m=$('ph');function angalia(){fetch(base+'olvoack/'+encodeURIComponent(id)+'?key='+encodeURIComponent(K),{cache:'no-store'}).then(function(r){
+  if(r.ok){m.textContent='✅ Oda yako imepokelewa.';m.style.cssText='color:#1b7a3a;font-weight:800;font-size:18px';try{localStorage.removeItem(k)}catch(e){}}else setTimeout(angalia,10000)}).catch(function(){setTimeout(angalia,15000)})}angalia()}
 function onyo(msg){var b=$('b'),z=$('deni');if(!z){z=document.createElement('div');z.id='deni';z.style.cssText='margin:10px 0;padding:14px;border:2px solid #f57c00;border-radius:12px;background:#fff3e0;color:#e65100;font-weight:800;text-align:center';b.parentNode.insertBefore(z,b)}z.textContent='⚠️ '+msg;z.hidden=false}
 fetch(base+'olvoshop/'+encodeURIComponent(U)+'?key='+encodeURIComponent(K)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
   var d=JSON.parse(j.fields.d.stringValue);svc=d.svc;$('nm').textContent=d.name;$('ph').textContent=d.phone||'';
