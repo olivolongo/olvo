@@ -10,26 +10,33 @@ var h=location.hash.slice(1),q=new URLSearchParams(h),P=q.get('p')||'olvo-pos',K
 var base='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(P)+'/databases/(default)/documents/';
 function phH(u,p){var d=String(p||'').replace(/\D/g,'').slice(-9);if(d.length<9)return '';var s=u+'|'+d,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
 var svc=[],qty={},rows=[];
+function fuatilia(id){var k='odaid:'+U,m=$('ph');function angalia(){fetch(base+'olvoshop/'+encodeURIComponent(U)+'?key='+encodeURIComponent(K),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  if((JSON.parse(j.fields.d.stringValue).ok||[]).indexOf(id)>=0){m.textContent='✅ Oda yako imepokelewa.';m.style.cssText='color:#1b7a3a;font-weight:800;font-size:18px';try{localStorage.removeItem(k)}catch(e){}}else setTimeout(angalia,10000)}).catch(function(){setTimeout(angalia,15000)})}angalia()}
+function onyo(msg){var b=$('b'),z=$('deni');if(!z){z=document.createElement('div');z.id='deni';z.style.cssText='margin:10px 0;padding:14px;border:2px solid #f57c00;border-radius:12px;background:#fff3e0;color:#e65100;font-weight:800;text-align:center';b.parentNode.insertBefore(z,b)}z.textContent='⚠️ '+msg;z.hidden=false}
 fetch(base+'olvoshop/'+encodeURIComponent(U)+'?key='+encodeURIComponent(K)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
   var d=JSON.parse(j.fields.d.stringValue);svc=d.svc;$('nm').textContent=d.name;$('ph').textContent=d.phone||'';
   var tot=document.createElement('div');tot.id='tot';
   function draw(){var sum=0;svc.forEach(function(s,i){var r=rows[i],c=qty[i]||0;sum+=c*Number(s.p);r.className='s'+(c?' on':'');r.q.textContent=c?'×'+c:'';r.m.style.visibility=c?'visible':'hidden'});tot.textContent=sum?'Jumla: TSh '+sum.toLocaleString('en-US'):''}
   svc.forEach(function(s,i){var l=document.createElement('label');l.className='s';var a=document.createElement('span'),m=document.createElement('span'),q=document.createElement('span'),b=document.createElement('b');m.className='m';m.textContent='−';q.className='q';a.appendChild(m);var p=document.createElement(/^data:image\//.test(s.i||'')?'img':'span');p.className='p';if(p.src!==undefined)p.src=s.i;else p.textContent=s.e||'✂️';a.appendChild(p);a.appendChild(document.createTextNode(s.n));a.appendChild(q);b.textContent=Number(s.p).toLocaleString('en-US');l.appendChild(a);l.appendChild(b);l.q=q;l.m=m;
-    l.onclick=function(){if(!qty[i]&&Object.keys(qty).length>=10){alert('Unaweza kuchagua huduma 10 tu.');return}qty[i]=(qty[i]||0)+1;draw()};
+    if(s.o){var im=document.createElement('span');im.textContent=' • Imeisha';im.style.cssText='color:#e65100;font-weight:800';a.appendChild(im);l.style.opacity='.6'}
+    if(s.w&&!s.o){var dk=document.createElement('span');dk.textContent=' • Huenda imeisha';dk.style.cssText='color:#e65100;font-weight:800;font-size:13px';a.appendChild(dk)}
+    l.onclick=function(){if(s.w&&!s.o&&!qty[i])alert('Angalizo: '+s.n+' huenda haipo. Saluni itakuthibitishia.');if(s.o){alert('Samahani, '+s.n+' imeisha.');return}if(!qty[i]&&Object.keys(qty).length>=10){alert('Unaweza kuchagua huduma 10 tu.');return}qty[i]=(qty[i]||0)+1;draw()};
     m.onclick=function(e){e.stopPropagation();e.preventDefault();if(qty[i]>1)qty[i]--;else delete qty[i];draw()};
     rows.push(l);$('sv').appendChild(l)});
   $('sv').appendChild(tot);draw();
-  $('f').hidden=false}).catch(function(){$('nm').textContent='Link haifanyi kazi. Wasiliana na saluni.'});
+  $('f').hidden=false;try{var p=JSON.parse(localStorage.getItem('odaid:'+U));if(p&&Date.now()-p.t<864e5){var st=document.createElement('div');st.className='c';var sp=document.createElement('div');sp.textContent='⏳ Oda yako ya awali inasubiri kupokelewa.';st.appendChild(sp);$('f').parentNode.insertBefore(st,$('f'));var old=$('ph');sp.id='ph';old.id='ph0';fuatilia(p.id)}}catch(e){}}).catch(function(){$('nm').textContent='Link haifanyi kazi. Wasiliana na saluni.'});
 $('b').onclick=function(){
   var it=Object.keys(qty).map(function(i){return svc[i].n+(qty[i]>1?' ×'+qty[i]:'')}),n=$('n').value.trim(),t=$('t').value.replace(/[^0-9+]/g,'');
   if(!it.length||!n||t.length<9){alert('Chagua huduma, andika jina na namba sahihi ya simu.');return}
   var b=this;if($('deni'))$('deni').hidden=true;b.disabled=true;b.textContent='Inatuma…';
   fetch(base+'olvoshop/'+encodeURIComponent(U)+'?key='+encodeURIComponent(K),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
   var sh=JSON.parse(j.fields.d.stringValue),h=phH(U,t),lk='oda:'+U+':'+h,last=0;try{last=Date.parse(localStorage.getItem(lk))||0}catch(e){}
+  var ex=Object.keys(qty).map(function(i){return svc[i].n}).filter(function(nm){return (sh.svc||[]).some(function(v){return v.n===nm&&v.o})});
+  if(ex.length){b.disabled=false;b.textContent='Tuma Oda';onyo('Samahani, '+ex.join(', ')+' imeisha. Iondoe kisha utume oda.');$('deni').scrollIntoView({block:'center'});return}
   if((sh.po||[]).indexOf(h)>=0||(last&&last>Date.parse(j.updateTime)&&Date.now()-last<864e5)){b.disabled=false;b.textContent='Tuma Oda';var z=$('deni');if(!z){z=document.createElement('div');z.id='deni';z.style.cssText='margin:10px 0;padding:14px;border:2px solid #f57c00;border-radius:12px;background:#fff3e0;color:#e65100;font-weight:800;text-align:center';b.parentNode.insertBefore(z,b)}z.textContent='⚠️ Tayari una oda. Subiri ihudumiwe, au wasiliana na saluni'+(sh.phone?' '+sh.phone:'')+'.';z.hidden=false;z.scrollIntoView({block:'center'});return}
   if((JSON.parse(j.fields.d.stringValue).blk||[]).indexOf(phH(U,t))>=0){b.disabled=false;b.textContent='Tuma Oda';var w=$('deni');if(!w){w=document.createElement('div');w.id='deni';w.style.cssText='margin:10px 0;padding:14px;border:2px solid #f57c00;border-radius:12px;background:#fff3e0;color:#e65100;font-weight:800;text-align:center';b.parentNode.insertBefore(w,b)}w.textContent='⚠️ Una deni ambalo halijalipwa. Tafadhali lipa kwanza ndipo uweke oda.';w.hidden=false;w.scrollIntoView({block:'center'});return}
     var d=JSON.stringify({n:n,t:t,w:$('w').value,m:$('m').value.trim(),it:it.slice(0,10)});
   return fetch(base+'olvooda?key='+encodeURIComponent(K),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{ou:{stringValue:U},d:{stringValue:d}}})})
-  .then(function(r){if(!r.ok)throw 0;r.clone().json().then(function(x){try{localStorage.setItem(lk,x.createTime)}catch(e){}}).catch(function(){});$('f').hidden=true;$('nm').textContent='✅ Oda imetumwa';$('ph').textContent='Subiri uthibitisho kutoka saluni.'})
+  .then(function(r){if(!r.ok)throw 0;r.clone().json().then(function(x){try{localStorage.setItem(lk,x.createTime)}catch(e){}var id=String(x.name||'').split('/').pop();try{localStorage.setItem('odaid:'+U,JSON.stringify({id:id,t:Date.now()}))}catch(e){}fuatilia(id)}).catch(function(){});$('f').hidden=true;$('nm').textContent='✅ Oda imetumwa';$('ph').textContent='⏳ Inasubiri kupokelewa. Baki kwenye ukurasa huu.'})
   .then(function(){})}).catch(function(){b.disabled=false;b.textContent='Tuma Oda';alert('Haikutumwa. Angalia mtandao, ujaribu tena.')})};
 </script></body></html>
