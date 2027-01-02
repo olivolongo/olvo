@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="utf-8">
-<script>/*OLVO-UPDATE*/var OLVO_VER=2027010101,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
+<script>/*OLVO-UPDATE*/var OLVO_VER=2027010203,OLVO_URL='https://olivolongo.github.io/olvo/index.html';(function(){try{var q=indexedDB.open('olvo-upd',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var g=q.result.transaction('k').objectStore('k').get('app');g.onsuccess=function(){var r=g.result;if(r&&r.h&&r.v>OLVO_VER&&!sessionStorage.getItem('olvoU'+r.v)){sessionStorage.setItem('olvoU'+r.v,'1');document.open();document.write(r.h);document.close()}}}catch(e){}}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Olvo POS</title>
 <meta name="claude:search" content="Olvo POS is a point-of-sale app in Swahili for salons and barbershops. Record sales, debts, expenses, stock and staff, and view reports with charts. Green mobile-first design, similar to a small-business till or POS app.">
@@ -1681,7 +1681,7 @@ function rbSale(){var s=last;if(!s)return;var w=rbW(),ln=new Array(w+1).join('-'
   if(s.cust)L.push({t:rbLR('Mteja',s.cust.name,w)});
   if(s.by)L.push({t:rbLR('Mhudumu',s.by,w)});
   L.push({t:ln});
-  s.items.forEach(function(c){L.push({t:c.n,b:1});if(c.p)L.push({t:rbLR('  '+c.q+' x '+f(c.p),f(c.p*c.q),w)})});
+  s.items.forEach(function(c){L.push({t:c.n,b:1});if(c.p)L.push({t:rbLR('  '+c.q+' x '+f(c.p),f(c.p*c.q),w)});if(c.bc)L.push({t:'  Barcode: '+c.bc})});
   L.push({t:ln});
   if(s.disc||s.tax>0)L.push({t:rbLR('Jumla ndogo',T(s.sub),w)});
   if(s.disc)L.push({t:rbLR('Punguzo'+(s.dlab?' ('+s.dlab+')':''),'-'+T(s.disc),w)});
@@ -1762,7 +1762,7 @@ function saleTxt(s){var o=['*'+S.name.toUpperCase()+'*'];
   if(s.cust&&s.cust.name)o.push('Mteja: '+s.cust.name);
   o.push('Malipo: '+PMx(s.pay)[0]);if(s.by)o.push('Mhudumu: '+s.by);
   o.push('------------------------');
-  s.items.forEach(function(c){o.push(c.n+(c.p?'\n  '+c.q+' x '+f(c.p)+' = '+f(c.p*c.q):(c.q>1?' x'+c.q:'')))});
+  s.items.forEach(function(c){o.push(c.n+(c.p?'\n  '+c.q+' x '+f(c.p)+' = '+f(c.p*c.q):(c.q>1?' x'+c.q:''))+(c.bc?'\n  Barcode: '+c.bc:''))});
   o.push('------------------------');
   if(s.disc||s.tax>0)o.push('Jumla ndogo: '+T(s.sub));
   if(s.disc)o.push('Punguzo'+(s.dlab?' ('+s.dlab+')':'')+': -'+T(s.disc));
@@ -1788,7 +1788,7 @@ function rcPop(){var s=last;if(!s){return}var h=doneV(),k=h.indexOf('<button cla
 function doneV(){var s=last;
   return '<div class="pad" style="text-align:center;position:relative">'+qrBlock(s)+(s.void?'<div class="cd" style="background:#fde3e3;color:#b3261e">⛔ Muamala huu umefutwa (hauhesabiwi)</div>':'')+''+(s.void?'<div style="font-size:64px">⛔</div><h2 style="margin:4px">Malipo yamekamilika!</h2>':tickHtml(s.total,'Malipo yamekamilika!',D(s.t,1)))+((S.cfg.addr||S.cfg.phone)?'<div class="mu">'+E([S.cfg.addr,S.cfg.phone].filter(Boolean).join(' • '))+'</div>':'')+'<div class="cd" style="text-align:left;margin-top:14px">'+lgHead()
   +[['Namba ya Mauzo',No(s)],['Tarehe',D(s.t,1)],['Njia ya Malipo',(PMx(s.pay))[0]]].concat(s.cust?[['Mteja',E(s.cust.name)+(s.cust.phone?' • '+E(s.cust.phone):'')]]:[]).concat(s.cust&&(s.pt||s.ptUsed)?[['⭐ Pointi',(s.pt?'+'+s.pt:'')+(s.ptUsed?' (zilizotumika '+s.ptUsed+')':'')+' • jumla '+((lpGet(s.cust.name)||{}).pts||0)]]:[]).concat(s.by?[['Mhudumu',E(s.by)]]:[]).map(function(a){return '<div class="r mu"><span>'+a[0]+'</span><b style="color:var(--fg)">'+a[1]+'</b></div>'}).join('')
-  +'<hr style="border:0;border-top:1px solid var(--bd)">'+s.items.map(function(c){return '<div class="r" style="padding:4px 0"><div><b>'+E(c.n)+'</b>'+(c.p?'<br><span class="mu">'+c.q+' x '+f(c.p)+'</span>':'')+'</div><span>'+(c.p?f(c.p*c.q):'')+'</span></div>'}).join('')
+  +'<hr style="border:0;border-top:1px solid var(--bd)">'+s.items.map(function(c){return '<div class="r" style="padding:4px 0"><div><b>'+E(c.n)+'</b>'+(c.p?'<br><span class="mu">'+c.q+' x '+f(c.p)+'</span>':'')+(c.bc?'<br><span class="mu">Barcode: '+E(c.bc)+'</span>':'')+'</div><span>'+(c.p?f(c.p*c.q):'')+'</span></div>'}).join('')
   +(s.disc?'<div class="r mu"><span>Jumla ndogo</span><span>'+T(s.sub)+'</span></div><div class="r" style="color:#d32f2f"><span>Punguzo'+(s.dlab?' ('+E(s.dlab)+')':'')+'</span><b>-'+T(s.disc)+'</b></div>':'')+(s.tax>0&&!s.disc?'<div class="r mu"><span>Jumla ndogo</span><span>'+T(s.sub)+'</span></div>':'')+(s.tax>0?'<div class="r mu"><span>'+E(s.taxl||'Kodi')+'</span><span>'+T(s.tax)+'</span></div>':'')+'<div class="cd tn r" style="margin:8px 0 0"><b>Jumla</b><b style="font-size:20px">'+T(s.total)+'</b></div><div class="mu" style="text-align:center;margin-top:10px">'+E(S.cfg.footer||('Asante kwa kutumia '+S.name.toUpperCase()))+'</div></div>'+rtCard(s)+'<button class="bt" style="background:#25d366;color:#fff" onclick="waSale()">💬 Tuma Risiti kwa WhatsApp</button><button class="bt" style="background:#25d366;color:#fff" onclick="shareImg(1)">🖼 Tuma Risiti kama Picha</button><button class="bt" onclick="rcPop()">🖨 Chapisha Risiti</button><button class="bt o" onclick="rbSale()">🖨 Bluetooth (RawBT)</button>'+(can('void')?'<button class="bt" style="background:var(--bg);border:2px solid #d32f2f;color:#d32f2f" onclick="voidSale('+s.id+')">'+(s.void?'↩ Rudisha Muamala':'<i class="ti"></i> Futa Muamala (katwa mstari)')+'</button>':'')+'<button class="bt o" onclick="go(\'sell\')">🛒 Rudi Chagua Bidhaa</button></div>'}
 
 var CALI='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
@@ -2370,8 +2370,13 @@ function beginCam(fb,loop){
     bcGet().then(function(d){if(!cs||ci)return;sm2('Elekeza kamera kwenye barcode.');ci=setInterval(function(){if(!ci)return;d.detect(vd).then(function(r){if(r.length&&ci)found(r[0].rawValue)}).catch(function(){})},400)}).catch(function(){sm2('Kisomaji cha barcode hakikupakia (hakuna mtandao?). Tumia "Chagua Picha" au andika namba.')})
   }).catch(function(e){sm2('Kamera imeshindwa ('+String(e&&e.name||e)+(e&&e.message?': '+String(e.message).slice(0,60):'')+'). Tumia "Chagua Picha" au andika namba.')})}
 function newWithCode(){var c=cr.code;openS();sf.code=c;R()}
-function found(c){if(Date.now()-fLast<1500)return;fLast=Date.now();stopCam();if(rsQr(c))return;cr={code:c,item:S.svc.filter(function(x){return x.code&&x.code===c})[0]};if(!cr.item&&scf==='form'){fd=fd||{};fd.code=c;cr=null;go('svc');try{ctToast('✅ Barcode imewekwa: '+c)}catch(e){}return}if(!cr.item&&scf==='sform'){sf.code=c;cr=null;go('svf');try{ctToast('✅ Barcode imewekwa: '+c)}catch(e){}return}if(scf==='sell'&&cr.item){var it=cr.item;cr=null;var ok=addS(it.id);go('sell');if(ok)try{ctToast('🛒 '+it.n+' imewekwa kikapuni')}catch(e){}return}R()}
+function found(c){if(Date.now()-fLast<1500)return;fLast=Date.now();stopCam();if(rsQr(c))return;cr={code:c,item:S.svc.filter(function(x){return x.code&&x.code===c})[0]};if(!cr.item&&scf==='form'){fd=fd||{};fd.code=c;cr=null;go('svc');try{ctToast('✅ Barcode imewekwa: '+c)}catch(e){}return}if(!cr.item&&scf==='sform'){sf.code=c;cr=null;go('svf');try{ctToast('✅ Barcode imewekwa: '+c)}catch(e){}return}if((scf==='sell'||scf==='home')&&cr.item){var so=soldBy(c);if(so){var si=cr.item;cr=null;go('sell');soldAsk(so,c,si);return}}if(scf==='sell'&&cr.item){var it=cr.item;cr=null;var ok=addS(it.id);if(ok)cartBc(it.id,c);go('sell');if(ok)try{ctToast('🛒 '+it.n+' imewekwa kikapuni')}catch(e){}return}R()}
 /* QR ya risiti: inafungua mauzo yake */
+function soldBy(c){for(var i=S.sales.length-1;i>=0;i--){var x=S.sales[i];if(!x.void&&(x.items||[]).some(function(y){return y.bc===String(c)}))return x}return null}
+function soldAsk(x,c,it){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML='<div class="cd" style="width:100%;max-width:400px;background:#fff;color:#1f2d22;text-align:center"><b style="display:block;font-size:18px;color:#e65100">⚠️ Hii imeuzwa</b><div style="margin:8px 0">'+E(it.n)+'<br>Risiti '+E(String(No(x)))+'<br>'+E(D(x.t,1))+'</div><button class="bt">🧾 Ona risiti</button><button class="bt o">Uza nyingine</button><button class="bt o">Funga</button></div>';
+  document.body.appendChild(o);var b=o.querySelectorAll('button');b[0].onclick=function(){o.remove();vr(x.id)};b[1].onclick=function(){o.remove();if(addS(it.id))cartBc(it.id,c)};b[2].onclick=function(){o.remove()}}
+function cartBc(id,c){var l=cart.filter(function(x){return x.svid===id})[0];if(l&&c){l.bc=String(c);R()}}
 function rsQr(c){var m=String(c).match(/Risiti (#(?:\d+-)?\d+)/);if(!m)return false;var s=S.sales.filter(function(x){return No(x).split(' ')[0]===m[1]})[0];cr=null;
   if(!s){alert('Risiti '+m[1]+' haipo kwenye simu hii.');go('sell');return true}
   vr(s.id);if(s.void)alert('⚠️ Mauzo haya yalifutwa.');return true}
@@ -2385,7 +2390,7 @@ function scanV(){var r=cr,h;
   else{var t=r.item;h='<div class="mu" style="margin-bottom:8px">Barcode: '+E(r.code)+'</div>';
     if(t){var q=trk(t)?t.qty:null,z0=q!==null&&q<=0;h+='<div class="cd r"><span>'+thumb(t,56)+'</span><div style="flex:1"><b style="font-size:18px">'+E(t.n)+'</b><div class="mu">'+E(t.desc||t.cat||'')+'</div><div class="r" style="margin-top:6px;justify-content:flex-start;gap:24px"><span class="mu">Bei ya Kununua<br><b style="color:var(--fg);font-size:16px">'+T(t.buy)+'</b></span><span class="mu">Bei ya Kuuzia<br><b style="color:var(--fg);font-size:16px">'+T(t.p)+'</b></span></div></div></div>'
       +(q===null?'<div class="cd tn">Stoo haifuatiliwi kwa huduma hii.</div>':'<div class="cd" style="background:'+(z0?'#fde3e3':'var(--tn)')+'"><b>Stoo</b><div style="font-size:18px;font-weight:700;color:'+(z0?'#d32f2f':'inherit')+'">'+(z0?'Stoo: '+q:'Kuna '+q+' pcs')+'</div></div><div class="cd"><b>📊 Maelezo ya Haraka</b><div class="r" style="padding:4px 0"><span class="mu">Kategoria</span><span>'+E(t.cat||scat(t.n))+'</span></div><div class="r" style="padding:4px 0"><span class="mu">Chini ya stoo</span><span>'+alT(t)+' pcs '+(q<=alT(t)?tIc(14):'')+'</span></div><div class="r" style="padding:4px 0"><span class="mu">Mtiririko</span><span>'+flow(t)+'</span></div></div>')
-      +(scf==='home'?'<button class="bt" onclick="addS('+t.id+');go(\'svc\')">🛒 Weka Kikapuni</button>':'')+'<button class="bt" style="background:var(--bg);border:2px solid var(--g2);color:var(--g2)" onclick="'+(q!==null?'sid='+t.id+';go(\'stoodet\')':'openS('+t.id+')')+'">'+(q!==null?'Fungua Maelezo ya Stoo':'Hariri Huduma')+'</button>'}
+      +(scf==='home'?'<button class="bt" onclick="if(addS('+t.id+')&&cr)cartBc('+t.id+',cr.code);go(\'svc\')">🛒 Weka Kikapuni</button>':'')+'<button class="bt" style="background:var(--bg);border:2px solid var(--g2);color:var(--g2)" onclick="'+(q!==null?'sid='+t.id+';go(\'stoodet\')':'openS('+t.id+')')+'">'+(q!==null?'Fungua Maelezo ya Stoo':'Hariri Huduma')+'</button>'}
     else h+='<div class="cd" style="text-align:center"><div style="font-size:40px">🔎</div><b>Huduma haijapatikana</b><div class="mu">Hakuna huduma yenye barcode hii.</div></div><button class="bt" onclick="'+(scf==='sform'?'sf.code=cr.code;stopCam();v=\'svf\';R()':'newWithCode()')+'">＋ '+(scf==='sform'?'Tumia barcode hii':'Ongeza Huduma mpya')+'</button>';
     h+='<button class="bt" style="background:var(--bg);border:2px solid var(--bd);color:var(--fg)" onclick="cr=null;R();beginCam()">📷 Changanua tena</button>'}
   return H('Changanua Barcode',scf==='sform'?'svf':scf==='sell'?'sell':'svc')+'<div class="pad">'+h+'</div>'}
@@ -2611,8 +2616,9 @@ for(;;){var r;try{r=await P.scan()}catch(e){break}var c=r&&r.code;if(!c)break;
 var ot=S.svc.filter(function(x){return x.code===c&&x.id!==(sf&&sf.eid)})[0];
 if(!own&&!ot){own=c;if(cd)cd.value=c;try{ctToast('Barcode imewekwa kwa huduma hii')}catch(e){}}
 if(c!==own){alert('Barcode hii si ya huduma hii'+(ot?' (ni ya '+ot.n+')':''));continue}
-q.value=(Number(q.value)||0)+1;try{hs()}catch(e){}try{ctToast('➕ Idadi sasa '+q.value)}catch(e){}
-await new Promise(function(k){setTimeout(k,1200)})}}
+var K=sf||window;if(K.scanned===c){alert('Tayari: bidhaa hii imeshascaniwa. Kuongeza idadi tumia + au andika namba.');break}
+K.scanned=c;q.value=(Number(q.value)||0)+1;try{hs()}catch(e){}try{ctToast('✅ Imescaniwa. Idadi sasa '+q.value)}catch(e){}
+break}}
 function smsParse(b){try{if(!/umepokea|imepokelewa|umepokelewa|received/i.test(b)||/umetuma|you have sent|umelipa|imetolewa|withdraw/i.test(b))return null;
 var m=b.match(/(?:TSh|Tsh|TZS|Tshs)\.?\s*([\d][\d,]*(?:\.\d+)?)/i);if(!m)return null;var a=Math.round(parseFloat(m[1].replace(/,/g,'')));if(!(a>0))return null;
 var rf=b.match(/Kumbukumbu\s*No\.?:?\s*([A-Za-z0-9]+)/i)||b.match(/(?:Reference|Ref\.?|Trans(?:action)?\s*ID|TxnId)[:\s]*([A-Z0-9]{6,})/i)||b.match(/^\s*([A-Z0-9]{8,12})\s+Confirmed/),
